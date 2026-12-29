@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: backend
+  datasource:
+    hikari:
+      # Keep this small, because the live database allows few connections.
+      maximum-pool-size: 5
+
+server:
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        # The admin login cookie: hidden from scripts, HTTPS only, never sent from other sites.
+        http-only: true
+        secure: true
+        same-site: strict
+
+# Wedding details live here so they are easy to change in one place.
+# Don't change an "id" once guests have replied, because replies refer to it.
+wedding:
+  rsvp-deadline: 2027-04-15
+  time-zone: America/Los_Angeles
+  hotels:
+    - id: san-ramon-marriott
+      name: San Ramon Marriott
+    - id: pleasanton-marriott
+      name: Pleasanton Marriott
+  events:
+    - id: welcome-dinner
+      name: Welcome dinner
+      date: 2027-05-22
+      time: 4–9pm
+      location: Foster City, CA
+      food: Buffet style
+    - id: ceremony
+      name: Main ceremony
+      date: 2027-05-23
+      # Add a "time" here once it is confirmed.
+      location: San Ramon, CA
+      food: Set lunch menu served on a banana leaf
+
+---
+# Only for "./gradlew bootRun" on your own computer. The deployed app gets its
+# admin password from the WEDDING_ADMIN_PASSWORD environment variable instead.
+spring:
+  config:
+    activate:
+      on-profile: local
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+wedding:
+  admin-password: local-admin-only
