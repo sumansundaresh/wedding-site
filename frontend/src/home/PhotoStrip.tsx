@@ -20,7 +20,12 @@ export default function PhotoStrip({ photos }: { photos: Photo[] }) {
       <ul ref={strip} tabIndex={0} aria-label="Photos, scroll sideways for more">
         {photos.map((photo) => (
           <li key={photo.src ?? photo.alt} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-            {photo.src ? <img src={photo.src} alt={photo.alt} /> : <span>{photo.alt}</span>}
+            {photo.src ? (
+              // Photos further along only download when a guest scrolls near them.
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+            ) : (
+              <span>{photo.alt}</span>
+            )}
           </li>
         ))}
       </ul>
