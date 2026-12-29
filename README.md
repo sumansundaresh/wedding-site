@@ -149,16 +149,18 @@ The `wedding-register` app runs one container on port 8080. GitHub Actions build
 React and packages its files inside the Spring Boot JAR using `backend/Dockerfile`.
 Spring Boot serves the site, GraphQL and admin login. Local development still uses Vite.
 
-Each push to `main` builds the image, runs a smoke test with temporary PostgreSQL,
-then publishes it to `ghcr.io/sumansundaresh/wedding-register` with both the commit
-SHA and the tag `main`. Once the app ID is configured, the workflow requests a
-deployment and waits for App Platform to report success. DigitalOcean pulls the
-image directly from GitHub Container Registry (GHCR).
+Pull requests targeting `main` build the image and smoke-test it with temporary
+PostgreSQL. Docker Buildx caches intermediate layers in GitHub Actions.
+Pushes to `main` and manual runs on `main` run the same checks, then publish the
+tested image to `ghcr.io/sumansundaresh/wedding-register` with both the commit
+SHA and the tag `main`. Once the app ID is configured, `doctl` checks the app name,
+requests deployment and waits for App Platform to report success. DigitalOcean
+pulls the image directly from GitHub Container Registry (GHCR).
 
 #### One-time setup
 
 1. Merge the workflow into `main` after review. In GitHub **Actions → Deploy wedding-register**,
-   check that **publish** succeeds. **deploy** skips until you set the app ID.
+   check that **build** succeeds and publishes the image. **deploy** skips until you set the app ID.
    Publishing uses GitHub's built-in workflow token.
 2. For a private image, create a [GitHub personal access token (classic)](https://github.com/settings/tokens)
    with only `read:packages` under the package owner's account. Store it in your password
