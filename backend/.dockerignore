@@ -1,0 +1,7 @@
+# Only what the Dockerfile needs is sent to the build.
+*
+!gradlew
+!build.gradle
+!settings.gradle
+!gradle
+!src

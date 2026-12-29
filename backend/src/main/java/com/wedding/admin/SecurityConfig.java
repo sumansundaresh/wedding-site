@@ -1,5 +1,7 @@
 package com.wedding.admin;
 
+import java.time.Clock;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * The shared admin login. Guests and admins both use /graphql, so what needs an admin is marked in
@@ -27,7 +30,9 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain security(HttpSecurity http,
 			@Value("${dgs.graphql.graphiql.enabled:false}") boolean graphiqlEnabled) throws Exception {
+		var loginLimit = new LoginLimit(Clock.systemUTC());
 		return http
+			.addFilterBefore(loginLimit, UsernamePasswordAuthenticationFilter.class)
 			// Other sites can't misuse an admin's login, because its cookie is "same-site: strict".
 			.csrf(csrf -> csrf.disable())
 			.authorizeHttpRequests(requests -> {
@@ -39,7 +44,10 @@ public class SecurityConfig {
 				requests.anyRequest().denyAll();
 			})
 			.formLogin(login -> login.loginProcessingUrl("/auth/login")
-				.successHandler((request, response, user) -> response.setStatus(HttpStatus.NO_CONTENT.value()))
+				.successHandler((request, response, user) -> {
+					loginLimit.succeeded(request);
+					response.setStatus(HttpStatus.NO_CONTENT.value());
+				})
 				.failureHandler((request, response, problem) -> response.setStatus(HttpStatus.UNAUTHORIZED.value())))
 			.logout(logout -> logout.logoutUrl("/auth/logout")
 				.logoutSuccessHandler((request, response, user) -> response.setStatus(HttpStatus.NO_CONTENT.value())))
