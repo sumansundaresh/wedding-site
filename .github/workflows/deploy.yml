@@ -1,0 +1,73 @@
+name: Deploy wedding-register
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: wedding-register-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test the combined image
+        run: |
+          docker build -f backend/Dockerfile -t wedding-register:check .
+          bash .github/check-image.sh
+      - name: Publish to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/sumansundaresh/wedding-register
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag wedding-register:check "$IMAGE:$GITHUB_SHA"
+          docker tag wedding-register:check "$IMAGE:main"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:main"
+
+  deploy:
+    needs: publish
+    # First publish the image so it can be used to create the app.
+    if: vars.DIGITALOCEAN_APP_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Deploy the published image on App Platform
+        env:
+          APP_ID: ${{ vars.DIGITALOCEAN_APP_ID }}
+          TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${APP_ID:?Set DIGITALOCEAN_APP_ID in repository variables}"
+          : "${TOKEN:?Set DIGITALOCEAN_ACCESS_TOKEN in repository secrets}"
+          api() {
+            curl --fail-with-body --silent --show-error --max-time 45 \
+              -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' "$@"
+          }
+          app="https://api.digitalocean.com/v2/apps/$APP_ID"
+          api "$app" | jq -e '.app.spec.name == "wedding-register"' >/dev/null
+          deployment=$(api --data '{}' "$app/deployments" | jq -er '.deployment.id')
+          echo "https://cloud.digitalocean.com/apps/$APP_ID/deployments/$deployment"
+          for attempt in {1..120}; do
+            phase=$(api --retry 3 "$app/deployments/$deployment" | jq -er '.deployment.phase')
+            echo "$phase"
+            case "$phase" in
+              ACTIVE) exit 0 ;;
+              ERROR|CANCELED|SUPERSEDED) exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Timed out waiting for App Platform"
+          exit 1

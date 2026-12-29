@@ -1,0 +1,16 @@
+# Only build inputs belong in the repository-root context.
+*
+!frontend/package*.json
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!frontend/index.html
+!frontend/public
+!frontend/src
+!backend/gradlew
+!backend/build.gradle
+!backend/settings.gradle
+!backend/gradle
+!backend/src/main
+**/.env*
+**/application-local.yml
+**/*.csv
