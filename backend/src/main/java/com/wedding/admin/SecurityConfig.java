@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -37,6 +38,7 @@ public class SecurityConfig {
 			.csrf(csrf -> csrf.disable())
 			.authorizeHttpRequests(requests -> {
 				requests.requestMatchers("/graphql", "/actuator/health", "/error").permitAll();
+				requests.requestMatchers(HttpMethod.GET, "/", "/index.html", "/admin", "/rsvp", "/favicon.svg", "/assets/**").permitAll();
 				// GraphiQL is only switched on for "./gradlew bootRun" on your own computer.
 				if (graphiqlEnabled) {
 					requests.requestMatchers("/graphiql", "/graphiql/**").permitAll();

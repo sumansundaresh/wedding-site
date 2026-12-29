@@ -101,12 +101,14 @@ None of these are final, so keep them easy to change in one place.
 
 | Part | Folder | Built with |
 |---|---|---|
-| API | `backend/` | Java 25, Spring Boot 4.2, Netflix DGS 12.2 (GraphQL), Gradle |
+| API | `backend/` | Azul Zulu JDK 27, Spring Boot 4.2, Netflix DGS 12.2 (GraphQL), Gradle |
 | Site | `frontend/` | React, TypeScript, Vite, Node 24 |
 
 Event details, suggested hotels and the RSVP deadline are in `backend/src/main/resources/application.yml`.
 
 ### Run it on your computer
+
+Use Azul Zulu JDK 27. With SDKMAN, run `sdk env install` once from the repository root and `sdk env` to select the project JDK in your terminal.
 
 Start Docker Desktop first, because the API uses it to run a practice database on your computer. Then use two terminals, both starting in the project folder. Start the API:
 
@@ -145,21 +147,66 @@ Tables are created by the numbered files in `backend/src/main/resources/db/migra
 
 ### Put it online
 
-`.do/app.yaml` tells DigitalOcean how to run the site, and `backend/Dockerfile` how to package the API. Once the app exists, **every merge to `main` updates the live site**, including any new database tables.
+The `wedding-register` app runs one container on port 8080. GitHub Actions builds
+React and packages its files inside the Spring Boot JAR using `backend/Dockerfile`.
+Spring Boot serves the site, GraphQL and admin login. Local development still uses Vite.
 
-To create the app the first time:
+Pull requests targeting `main` build the image and smoke-test it with temporary
+PostgreSQL. Docker Buildx caches intermediate layers in GitHub Actions.
+Pushes to `main` and manual runs on `main` run the same checks, then publish the
+tested image to `ghcr.io/sumansundaresh/wedding-register` with both the commit
+SHA and the tag `main`. Once the app ID is configured, `doctl` checks the app name,
+requests deployment and waits for App Platform to report success. DigitalOcean
+pulls the image directly from GitHub Container Registry (GHCR).
 
-1. Create it from the project folder, with the real database server's name in place of `SERVER_NAME`. This starts the monthly cost.
+#### One-time setup
 
-   ```bash
-   sed 's/YOUR_DATABASE_SERVER/SERVER_NAME/' .do/app.yaml | doctl apps create --spec -
-   ```
+1. Merge the workflow into `main` after review. In GitHub **Actions → Deploy wedding-register**,
+   check that **build** succeeds and publishes the image. **deploy** skips until you set the app ID.
+   Publishing uses GitHub's built-in workflow token.
+2. For a private image, create a [GitHub personal access token (classic)](https://github.com/settings/tokens)
+   with only `read:packages` under the package owner's account. Store it in your password
+   manager. DigitalOcean needs it for every pull. Renew it before it expires.
+3. Check that the existing PostgreSQL cluster has database `wedding` and user `wedding_app`.
+   Sign in to the correct DigitalOcean team with `doctl auth init` if needed.
+4. From the repository root run `python3 .do/create.py` once. This creates a **billable
+   app** from the published image. Enter the existing cluster name, the GitHub pull
+   token (blank for a public image), and a new random admin password saved in your
+   password manager. The script passes credentials through stdin. Save the printed app ID.
+5. Under database **Network Access**, verify that the new app is a trusted source.
+   Preserve existing entries. If startup failed while access was pending, redeploy.
+   Flyway creates the wedding tables when the API starts.
+6. Create a dedicated DigitalOcean API token with `app:read` and `app:update`.
+   Under GitHub **Settings → Secrets and variables → Actions**, add repository secret
+   `DIGITALOCEAN_ACCESS_TOKEN` and repository variable `DIGITALOCEAN_APP_ID`.
+   Use the new app's UUID. Keep database and admin credentials out of GitHub.
+7. Run **Actions → Deploy wedding-register → Run workflow** on `main` to test automatic
+   deployment. Verify the home page, admin login and a made-up party's RSVP and dashboard totals.
 
-2. In DigitalOcean, open the app's `api` settings and set `WEDDING_ADMIN_PASSWORD` to a long random password, marked as encrypted. The first deployment fails until this is done.
-3. On the database server's Network Access page, check that the app is listed as a trusted source, and that the existing entries are still there.
-4. Deploy again, then check the Home page, an admin login and a made-up RSVP.
+The workflow redeploys the existing app. For infrastructure changes, update the live
+settings separately and keep `.do/app.yaml` in sync. Never commit a populated spec.
 
-Later changes to `.do/app.yaml` don't apply by themselves. Update the app's settings in DigitalOcean too.
+#### Test the production image locally
+
+Run from the repository root with Docker, Bash, curl and jq installed.
+
+```bash
+docker build -f backend/Dockerfile -t wedding-register:check .
+bash .github/check-image.sh
+```
+
+#### Check wedding database permissions
+
+If Flyway reports a permissions error, connect to the wedding database as its owner.
+
+```sql
+SELECT has_database_privilege('wedding_app', 'wedding', 'CONNECT'),
+       has_schema_privilege('wedding_app', 'public', 'USAGE'),
+       has_schema_privilege('wedding_app', 'public', 'CREATE');
+-- All three should be true for Flyway.
+```
+
+Keep grants for `wedding_app` scoped to `wedding` and its schema. Leave existing applications and their permissions unchanged.
 
 ### Services
 
@@ -180,12 +227,12 @@ No SerpApi key is needed.
 
 The database will hold guests' names, emails and allergies.
 
-- Only the Java API talks to the database, using a limited login and never the server's admin login.
+- Within the wedding app, only the Java API talks to the database, using a limited login and never the server's admin login.
 - The live site takes its admin password from `WEDDING_ADMIN_PASSWORD`, and won't start without one of at least 12 characters. Use a long random one.
 - The Java code must check that each party sees only its own data. Cover this with tests.
 - Real links and passwords must be long random codes that we generate, because they are the only thing protecting an invitation.
 - Any new admin query or change goes in `AdminDataFetcher.java`, which requires the admin login. A test fails if one is left unprotected.
-- When deployed, `/graphql` and `/auth` go to the Java app, and everything else goes to the site.
+- Spring Boot serves the public React pages and assets. Admin data and changes require an authenticated session.
 - After 10 login attempts, a visitor has to wait up to 15 minutes. `LoginLimit.java` does this.
 - Never put the real guest list, or names from it, in this project's files. Tests use made-up people.
 - Guests must never be able to read another party's information.
