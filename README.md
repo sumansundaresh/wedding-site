@@ -2,7 +2,7 @@
 
 A website for our wedding guests to RSVP, plan their travel, find things to do in the Bay Area, and give a gift if they'd like to. It takes inspiration from Joy (withjoy.com), Zola and Honeyfund.
 
-**Status (December 28, 2026):** the Home page, the guest RSVP page and the admin tool work locally with sample invitations. Nothing is online yet.
+**Status (December 28, 2026):** the Home page with photos, the guest RSVP page and the admin tool work locally with sample invitations. Nothing is online yet.
 
 **How to read this file:** items under "Decided" are settled. Items marked **Proposed** still need a yes or no. Facts we are waiting on are under [Information still needed](#information-still-needed).
 
@@ -92,7 +92,6 @@ None of these are final, so keep them easy to change in one place.
 - Final guest count
 - Confirmed hotels, group rates, booking links and cutoff dates
 - Venmo and Zelle details, and which charities to include (add these to the site, not to this file)
-- Photos for Home. Put the originals in `photos/`, which Git ignores. Before they go on the site, they need shrinking and their hidden location data removed.
 - Our list of favorite Bay Area places
 - Domain name
 
@@ -181,7 +180,7 @@ The database will hold guests' names, emails and allergies.
 4. Build admin login and guest list entry, including creating or replacing a party's link and password (done).
 5. Build the dashboard and caterer export (done).
 6. Set up the domain, invitation emails, confirmations and reminders.
-7. Fill in the Home (done, except photos), Travel and Registry pages.
+7. Fill in the Home (done), Travel and Registry pages.
 8. Build the Things To Do itinerary planner.
 9. Test with a few family members before inviting everyone.
 
