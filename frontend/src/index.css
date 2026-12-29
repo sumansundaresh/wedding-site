@@ -346,7 +346,7 @@ td.seats {
 @media (max-width: 40rem) {
   .photos ul {
     gap: 0;
-    height: min(125vw, 60vh);
+    height: min(115vw, 60vh);
   }
 
   .photos li {
