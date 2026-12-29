@@ -121,7 +121,7 @@ Start the site, then open <http://localhost:5173>:
 cd frontend && npm install && npm run dev
 ```
 
-To try GraphQL queries directly, open <http://localhost:8080/graphiql>.
+To try GraphQL queries directly, open <http://localhost:8080/graphiql>. It only works on your own computer, because the live site turns it off.
 
 To try the RSVP page, open one of the sample invitations. They only exist on your computer.
 
