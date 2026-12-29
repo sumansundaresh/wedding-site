@@ -2,7 +2,7 @@
 
 A website for our wedding guests to RSVP, plan their travel, find things to do in the Bay Area, and give a gift if they'd like to. It takes inspiration from Joy (withjoy.com), Zola and Honeyfund.
 
-**Status (December 28, 2026):** the Home page with photos, the guest RSVP page and the admin tool work locally with sample invitations. Nothing is online yet.
+**Status:** The Home page, RSVP page and admin tool are deployed on DigitalOcean. Sample invitations are only available locally.
 
 **How to read this file:** items under "Decided" are settled. Items marked **Proposed** still need a yes or no. Facts we are waiting on are under [Information still needed](#information-still-needed).
 
@@ -188,12 +188,27 @@ settings separately and keep `.do/app.yaml` in sync. Never commit a populated sp
 
 #### Test the production image locally
 
-Run from the repository root with Docker, Bash, curl and jq installed.
+Run from the repository root with Docker, Bash, Node 24, curl and jq installed.
 
 ```bash
 docker build -f backend/Dockerfile -t wedding-register:check .
 bash .github/check-image.sh
 ```
+
+The same check runs in CI. It limits the web container to one CPU and 512 MiB
+with no swap. PostgreSQL runs in a separate temporary container. Only the test
+container gets a future RSVP deadline so this check also works after the wedding.
+
+The check imports 80 synthetic parties (160 guests), generates invitations and
+exercises up to 12 parties at once. It checks 80 submissions and 20 edits against
+the reopened invitations and the admin dashboard. The log reports request latency,
+memory after the test and, where supported, peak container memory including file
+cache. These short local bursts exclude internet latency and hosted database traffic.
+
+The JVM uses a 192 MiB maximum heap, Serial GC and first-tier JIT compilation.
+After deploying the tested image, resize the existing web component separately
+in App Platform to match `.do/app.yaml`. Monitor memory, restarts and response
+times in Insights. Return to 1 GiB if the service runs out of memory.
 
 #### Check wedding database permissions
 
@@ -216,7 +231,7 @@ Costs are as noted in December 2026, so check them before signing up.
 |---|---|---|---|
 | [GitHub](https://github.com/sumansundaresh/wedding-site) | Stores the code | Free | In use |
 | DigitalOcean PostgreSQL 18 | Database for the guest list and RSVPs | No extra cost | **Decided.** Database created, with its own limited login |
-| DigitalOcean [App Platform](https://www.digitalocean.com/pricing/app-platform) | Runs the API and the site | $10 a month for the API with 1 GB of memory. The site is included | Set up in `.do/app.yaml`, not created yet |
+| DigitalOcean [App Platform](https://www.digitalocean.com/pricing/app-platform) | Runs the API and the site | $5 a month at 512 MiB or $10 at 1 GiB | In use. The spec targets 512 MiB |
 | [Resend](https://resend.com/pricing) | Invitations, confirmations, reminders | Free up to 100 emails a day | Not confirmed |
 | Domain name | Site address, and needed to email guests | Small yearly fee | Not confirmed |
 | Claude API key | Itinerary planner | Pay per use | Needed later |

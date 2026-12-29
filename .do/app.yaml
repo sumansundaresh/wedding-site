@@ -21,7 +21,7 @@ services:
     http_port: 8080
     # Keep this at 1. Admin logins are remembered in memory, so a second copy wouldn't know about them.
     instance_count: 1
-    instance_size_slug: apps-s-1vcpu-1gb-fixed
+    instance_size_slug: apps-s-1vcpu-0.5gb
     health_check:
       http_path: /actuator/health
       initial_delay_seconds: 20
