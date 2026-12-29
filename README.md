@@ -101,12 +101,14 @@ None of these are final, so keep them easy to change in one place.
 
 | Part | Folder | Built with |
 |---|---|---|
-| API | `backend/` | Azul Zulu JDK 26, Spring Boot 4.2, Netflix DGS 12.2 (GraphQL), Gradle |
+| API | `backend/` | Azul Zulu JDK 27, Spring Boot 4.2, Netflix DGS 12.2 (GraphQL), Gradle |
 | Site | `frontend/` | React, TypeScript, Vite, Node 24 |
 
 Event details, suggested hotels and the RSVP deadline are in `backend/src/main/resources/application.yml`.
 
 ### Run it on your computer
+
+Use Azul Zulu JDK 27. With SDKMAN, run `sdk env install` once from the repository root and `sdk env` to select the project JDK in your terminal.
 
 Start Docker Desktop first, because the API uses it to run a practice database on your computer. Then use two terminals, both starting in the project folder. Start the API:
 
