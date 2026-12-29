@@ -27,6 +27,9 @@ trap 'docker logs --tail 80 "$web"' ERR
 curl -fsS --retry 30 --retry-delay 2 --retry-all-errors --max-time 4 "$url/actuator/health" | jq -e '.status == "UP"'
 home=$(curl -fsS "$url/")
 grep -q 'id="root"' <<< "$home"
+if [[ -n ${GITHUB_SHA:-} ]]; then
+  test "$(curl -fsS "$url/assets/revision.txt")" = "$GITHUB_SHA"
+fi
 for route in /admin /rsvp; do
   test "$(curl -fsS "$url$route")" = "$home"
 done
