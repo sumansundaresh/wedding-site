@@ -1,0 +1,59 @@
+import { graphql } from '../graphql'
+import { INVITATION_FIELDS } from '../rsvp/api'
+import type { Invitation, Reply, WeddingEvent } from '../rsvp/api'
+
+export type PartyInput = {
+  name: string
+  inviteeName: string
+  email: string | null
+  seatLimit: number
+  /** Private. Never shown to guests. */
+  note: string | null
+}
+
+export type Party = PartyInput & { id: string; hasAccess: boolean; invitation: Invitation }
+
+export type AccessDetails = { linkCode: string; password: string }
+
+export async function logIn(password: string) {
+  const response = await fetch('/auth/login', {
+    method: 'POST',
+    body: new URLSearchParams({ username: 'admin', password }),
+  })
+  if (response.status === 401) throw new Error("That password isn't right.")
+  if (!response.ok) throw new Error('Something went wrong. Please try again.')
+}
+
+export const logOut = () => fetch('/auth/logout', { method: 'POST' })
+
+export const loadParties = () =>
+  graphql<{ parties: Party[]; events: WeddingEvent[] }>(`{
+    parties { id name inviteeName email seatLimit hasAccess note invitation { ${INVITATION_FIELDS} } }
+    events { id name date location }
+  }`)
+
+export const addParty = (input: PartyInput) =>
+  graphql<{ addParty: { id: string } }>(
+    'mutation ($input: PartyInput!) { addParty(input: $input) { id } }',
+    { input },
+  ).then((data) => data.addParty.id)
+
+export const importParties = (input: PartyInput[]) =>
+  graphql('mutation ($input: [PartyInput!]!) { importParties(input: $input) }', { input })
+
+export const updateParty = (id: string, input: PartyInput) =>
+  graphql('mutation ($id: ID!, $input: PartyInput!) { updateParty(id: $id, input: $input) { id } }', { id, input })
+
+export const deleteParty = (id: string) => graphql('mutation ($id: ID!) { deleteParty(id: $id) }', { id })
+
+export const createAccess = (partyId: string) =>
+  graphql<{ createAccess: AccessDetails }>(
+    'mutation ($partyId: ID!) { createAccess(partyId: $partyId) { linkCode password } }',
+    { partyId },
+  ).then((data) => data.createAccess)
+
+export const submitRsvpForParty = (partyId: string, input: Reply) =>
+  graphql(
+    'mutation ($partyId: ID!, $input: RsvpInput!) { submitRsvpForParty(partyId: $partyId, input: $input) { id } }',
+    { partyId, input },
+  )
