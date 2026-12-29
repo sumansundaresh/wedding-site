@@ -6,11 +6,13 @@ spring:
       # Keep this small, because the live database allows few connections.
       maximum-pool-size: 5
 
-# GraphiQL, the in-browser query page, would let anyone browse the API, so it is off
-# unless the "local" profile below turns it on.
+# GraphiQL, the in-browser query page, and introspection, which lists every query, would let
+# anyone browse the API, so they are off unless the "local" profile below turns them on.
 dgs:
   graphql:
     graphiql:
+      enabled: false
+    introspection:
       enabled: false
 
 server:
@@ -57,6 +59,8 @@ spring:
 dgs:
   graphql:
     graphiql:
+      enabled: true
+    introspection:
       enabled: true
 server:
   servlet:

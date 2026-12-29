@@ -144,6 +144,24 @@ Run the site's tests with `npm test` in `frontend/`, and the API tests with `./g
 
 Tables are created by the numbered files in `backend/src/main/resources/db/migration/`. Flyway runs any new ones when the API starts. Once a file has run on the live database, never edit it. Add a new one, such as `V2__add_something.sql`.
 
+### Put it online
+
+`.do/app.yaml` tells DigitalOcean how to run the site, and `backend/Dockerfile` how to package the API. Once the app exists, **every merge to `main` updates the live site**, including any new database tables.
+
+To create the app the first time:
+
+1. Create it from the project folder, with the real database server's name in place of `SERVER_NAME`. This starts the monthly cost.
+
+   ```bash
+   sed 's/YOUR_DATABASE_SERVER/SERVER_NAME/' .do/app.yaml | doctl apps create --spec -
+   ```
+
+2. In DigitalOcean, open the app's `api` settings and set `WEDDING_ADMIN_PASSWORD` to a long random password, marked as encrypted. The first deployment fails until this is done.
+3. On the database server's Network Access page, check that the app is listed as a trusted source, and that the existing entries are still there.
+4. Deploy again, then check the Home page, an admin login and a made-up RSVP.
+
+Later changes to `.do/app.yaml` don't apply by themselves. Update the app's settings in DigitalOcean too.
+
 ### Services
 
 Costs are as noted in December 2026, so check them before signing up.
@@ -152,7 +170,7 @@ Costs are as noted in December 2026, so check them before signing up.
 |---|---|---|---|
 | [GitHub](https://github.com/sumansundaresh/wedding-site) | Stores the code | Free | In use |
 | DigitalOcean PostgreSQL 18 | Database for the guest list and RSVPs | No extra cost | **Decided.** Database created, with its own limited login |
-| DigitalOcean [App Platform](https://www.digitalocean.com/pricing/app-platform) | Runs the API and the site | From $10 a month with 1 GB of memory | DigitalOcean account exists. App Platform is **proposed** |
+| DigitalOcean [App Platform](https://www.digitalocean.com/pricing/app-platform) | Runs the API and the site | $10 a month for the API with 1 GB of memory. The site is included | Set up in `.do/app.yaml`, not created yet |
 | [Resend](https://resend.com/pricing) | Invitations, confirmations, reminders | Free up to 100 emails a day | Not confirmed |
 | Domain name | Site address, and needed to email guests | Small yearly fee | Not confirmed |
 | Claude API key | Itinerary planner | Pay per use | Needed later |
@@ -168,7 +186,8 @@ The database will hold guests' names, emails and allergies.
 - The Java code must check that each party sees only its own data. Cover this with tests.
 - Real links and passwords must be long random codes that we generate, because they are the only thing protecting an invitation.
 - Any new admin query or change goes in `AdminDataFetcher.java`, which requires the admin login. A test fails if one is left unprotected.
-- When deployed, send `/graphql` and `/auth` to the Java app, and everything else to the site.
+- When deployed, `/graphql` and `/auth` go to the Java app, and everything else goes to the site.
+- After 10 login attempts, a visitor has to wait up to 15 minutes. `LoginLimit.java` does this.
 - Never put the real guest list, or names from it, in this project's files. Tests use made-up people.
 - Guests must never be able to read another party's information.
 - Keep keys in an environment file that Git ignores, and in the hosting service's settings.

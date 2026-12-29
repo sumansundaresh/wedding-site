@@ -21,6 +21,7 @@ export async function logIn(password: string) {
     body: new URLSearchParams({ username: 'admin', password }),
   })
   if (response.status === 401) throw new Error("That password isn't right.")
+  if (response.status === 429) throw new Error('Too many tries. Please wait 15 minutes, then try again.')
   if (!response.ok) throw new Error('Something went wrong. Please try again.')
 }
 

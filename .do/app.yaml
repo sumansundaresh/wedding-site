@@ -1,0 +1,74 @@
+# How DigitalOcean App Platform runs the site. See "Put it online" in the README.
+# This file holds no passwords. DigitalOcean fills in the ${...} values.
+name: wedding-site
+region: sfo
+
+# One address for everything: these two paths go to the Java API, the rest to the site.
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /graphql
+      component:
+        name: api
+        preserve_path_prefix: true
+    - match:
+        path:
+          prefix: /auth
+      component:
+        name: api
+        preserve_path_prefix: true
+    - match:
+        path:
+          prefix: /
+      component:
+        name: site
+
+services:
+  - name: api
+    github:
+      repo: sumansundaresh/wedding-site
+      branch: main
+      deploy_on_push: true
+    source_dir: backend
+    dockerfile_path: backend/Dockerfile
+    http_port: 8080
+    # Keep this at 1. Admin logins are remembered in memory, so a second copy wouldn't know about them.
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb-fixed
+    health_check:
+      http_path: /actuator/health
+      initial_delay_seconds: 20
+      failure_threshold: 10
+    envs:
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://${wedding-db.HOSTNAME}:${wedding-db.PORT}/${wedding-db.DATABASE}?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        value: ${wedding-db.USERNAME}
+      - key: SPRING_DATASOURCE_PASSWORD
+        value: ${wedding-db.PASSWORD}
+      # Set the value in DigitalOcean, never here. The API won't start without it.
+      - key: WEDDING_ADMIN_PASSWORD
+        type: SECRET
+
+static_sites:
+  - name: site
+    github:
+      repo: sumansundaresh/wedding-site
+      branch: main
+      deploy_on_push: true
+    source_dir: frontend
+    environment_slug: node-js
+    build_command: npm run build
+    output_dir: dist
+    # Pages such as /rsvp and /admin are all handled by index.html.
+    catchall_document: index.html
+
+databases:
+  - name: wedding-db
+    engine: PG
+    production: true
+    # Replace with the database server's name when creating the app.
+    cluster_name: YOUR_DATABASE_SERVER
+    db_name: wedding
+    db_user: wedding_app
