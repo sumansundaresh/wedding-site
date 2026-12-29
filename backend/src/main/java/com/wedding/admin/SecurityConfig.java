@@ -25,15 +25,19 @@ public class SecurityConfig {
 	private static final int MIN_PASSWORD_LENGTH = 12;
 
 	@Bean
-	SecurityFilterChain security(HttpSecurity http) throws Exception {
+	SecurityFilterChain security(HttpSecurity http,
+			@Value("${dgs.graphql.graphiql.enabled:false}") boolean graphiqlEnabled) throws Exception {
 		return http
 			// Other sites can't misuse an admin's login, because its cookie is "same-site: strict".
 			.csrf(csrf -> csrf.disable())
-			.authorizeHttpRequests(requests -> requests
-				.requestMatchers("/graphql", "/graphiql", "/graphiql/**", "/actuator/health", "/error")
-				.permitAll()
-				.anyRequest()
-				.denyAll())
+			.authorizeHttpRequests(requests -> {
+				requests.requestMatchers("/graphql", "/actuator/health", "/error").permitAll();
+				// GraphiQL is only switched on for "./gradlew bootRun" on your own computer.
+				if (graphiqlEnabled) {
+					requests.requestMatchers("/graphiql", "/graphiql/**").permitAll();
+				}
+				requests.anyRequest().denyAll();
+			})
 			.formLogin(login -> login.loginProcessingUrl("/auth/login")
 				.successHandler((request, response, user) -> response.setStatus(HttpStatus.NO_CONTENT.value()))
 				.failureHandler((request, response, problem) -> response.setStatus(HttpStatus.UNAUTHORIZED.value())))
