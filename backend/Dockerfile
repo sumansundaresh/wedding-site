@@ -19,4 +19,6 @@ WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 USER 1000
 EXPOSE 8080
-CMD ["java", "-XX:MaxRAMPercentage=60", "-jar", "app.jar"]
+# Leave room for native memory and file cache in 512 MiB. Limit JIT compilation
+# to C1 for this low-traffic service, trading peak throughput for lower overhead.
+CMD ["java", "-Xmx192m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", "app.jar"]

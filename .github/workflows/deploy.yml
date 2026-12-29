@@ -38,7 +38,7 @@ jobs:
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Smoke-test the image
+      - name: Smoke-test the site and exercise RSVPs at 512 MiB
         run: bash .github/check-image.sh
       - name: Publish to GitHub Container Registry
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
