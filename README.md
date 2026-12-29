@@ -101,7 +101,7 @@ None of these are final, so keep them easy to change in one place.
 
 | Part | Folder | Built with |
 |---|---|---|
-| API | `backend/` | Java 25, Spring Boot 4.2, Netflix DGS 12.2 (GraphQL), Gradle |
+| API | `backend/` | Azul Zulu JDK 26, Spring Boot 4.2, Netflix DGS 12.2 (GraphQL), Gradle |
 | Site | `frontend/` | React, TypeScript, Vite, Node 24 |
 
 Event details, suggested hotels and the RSVP deadline are in `backend/src/main/resources/application.yml`.

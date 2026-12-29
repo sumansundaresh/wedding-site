@@ -6,7 +6,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM eclipse-temurin:25-jdk AS build
+FROM azul/zulu-openjdk:26 AS build
 WORKDIR /app
 COPY backend/gradlew backend/build.gradle backend/settings.gradle ./
 COPY backend/gradle gradle
@@ -14,7 +14,7 @@ COPY backend/src/main src/main
 COPY --from=ui /ui/dist/ src/main/resources/static/
 RUN ./gradlew bootJar --no-daemon --console=plain
 
-FROM eclipse-temurin:25-jre
+FROM azul/zulu-openjdk:26-jre
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 USER 1000
