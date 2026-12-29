@@ -1,0 +1,126 @@
+type Query {
+  "The wedding events, in the order they happen."
+  events: [Event!]!
+
+  "The last day to reply, as an ISO date."
+  rsvpDeadline: String!
+
+  "One party's invitation. The code is from their private link or their password. Empty if the code is wrong."
+  invitation(code: String!): Invitation
+
+  "Admins only. Every party, with its reply."
+  parties: [Party!]!
+}
+
+type Mutation {
+  "Saves a party's reply, replacing any earlier one."
+  submitRsvp(code: String!, input: RsvpInput!): Invitation!
+
+  "Admins only."
+  addParty(input: PartyInput!): Party!
+  "Admins only. Adds many parties at once, or none if any has a problem. Returns how many were added."
+  importParties(input: [PartyInput!]!): Int!
+  "Admins only."
+  updateParty(id: ID!, input: PartyInput!): Party!
+  "Admins only. Also deletes the party's reply."
+  deleteParty(id: ID!): Boolean!
+  "Admins only. Makes a new private link and password, and stops any earlier ones working."
+  createAccess(partyId: ID!): AccessDetails!
+  "Admins only. Saves a reply for a party, even after the deadline."
+  submitRsvpForParty(partyId: ID!, input: RsvpInput!): Party!
+}
+
+type Party {
+  id: ID!
+  name: String!
+  inviteeName: String!
+  email: String
+  seatLimit: Int!
+  "Whether a private link and password have been created."
+  hasAccess: Boolean!
+  "Private. Never shown to guests."
+  note: String
+  invitation: Invitation!
+}
+
+"Shown once. Only scrambled versions are stored, so these can be replaced but not looked up."
+type AccessDetails {
+  linkCode: String!
+  password: String!
+}
+
+input PartyInput {
+  name: String!
+  inviteeName: String!
+  email: String
+  seatLimit: Int!
+  note: String
+}
+
+type Event {
+  id: ID!
+  name: String!
+  "ISO date, for example 2027-05-22."
+  date: String!
+  "For example 4–9pm. Empty until it is confirmed."
+  time: String
+  location: String!
+  food: String!
+}
+
+type Hotel {
+  id: ID!
+  name: String!
+}
+
+type Invitation {
+  partyName: String!
+  "The person the invitation was issued to."
+  inviteeName: String!
+  "The most people this party can bring."
+  seatLimit: Int!
+  "The last day to reply, as an ISO date."
+  rsvpDeadline: String!
+  "False once the deadline has passed."
+  canReply: Boolean!
+  "The suggested hotels, which have a shuttle."
+  hotels: [Hotel!]!
+  "Empty until the party replies."
+  reply: Reply
+}
+
+type Reply {
+  "Empty if the party isn't staying at a suggested hotel."
+  hotelId: ID
+  guests: [Guest!]!
+  "The events the party needs a shuttle for."
+  shuttleEventIds: [ID!]!
+}
+
+type Guest {
+  id: ID!
+  name: String!
+  child: Boolean!
+  vegan: Boolean!
+  glutenFree: Boolean!
+  allergyNotes: String
+  "The events this person is attending."
+  eventIds: [ID!]!
+}
+
+input RsvpInput {
+  hotelId: ID
+  guests: [GuestInput!]!
+  shuttleEventIds: [ID!]!
+}
+
+input GuestInput {
+  "The guest's id when editing an earlier reply. Leave out for a new person."
+  id: ID
+  name: String!
+  child: Boolean!
+  vegan: Boolean!
+  glutenFree: Boolean!
+  allergyNotes: String
+  eventIds: [ID!]!
+}
