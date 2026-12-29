@@ -352,6 +352,13 @@ td.seats {
   .photos li {
     width: 100%;
   }
+
+  /* In the bottom corners, so they don't cover faces. */
+  .photos button {
+    top: auto;
+    bottom: 0.75rem;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
