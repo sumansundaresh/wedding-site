@@ -346,11 +346,18 @@ td.seats {
 @media (max-width: 40rem) {
   .photos ul {
     gap: 0;
-    height: min(125vw, 60vh);
+    height: min(115vw, 60vh);
   }
 
   .photos li {
     width: 100%;
+  }
+
+  /* In the bottom corners, so they don't cover faces. */
+  .photos button {
+    top: auto;
+    bottom: 0.75rem;
+    transform: none;
   }
 }
 

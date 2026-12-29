@@ -19,6 +19,8 @@ export type Photo = {
   alt: string
   width: number
   height: number
+  /** Which part to keep when a phone crops the sides: 0% is the left edge, 100% the right. Normally the middle. */
+  keep?: string
 }
 
 /**
@@ -28,8 +30,20 @@ export type Photo = {
 export const photos: Photo[] = [
   { src: ringsByLake, alt: 'The couple showing their rings beside a blue mountain lake', width: 4, height: 3 },
   { src: redRocks, alt: 'The couple smiling in sunglasses among red sandstone rocks', width: 4, height: 3 },
-  { src: bikeRide, alt: 'The couple on a bike ride with the Golden Gate Bridge behind them', width: 4, height: 3 },
-  { src: couchWithCat, alt: 'The couple relaxing on the couch with a tabby cat', width: 4, height: 3 },
+  {
+    src: bikeRide,
+    alt: 'The couple on a bike ride with the Golden Gate Bridge behind them',
+    width: 4,
+    height: 3,
+    keep: '10%',
+  },
+  {
+    src: couchWithCat,
+    alt: 'The couple relaxing on the couch with a tabby cat',
+    width: 4,
+    height: 3,
+    keep: '100%',
+  },
   { src: cityStreet, alt: 'The couple in warm jackets on a cobbled street lined with old buildings', width: 4, height: 3 },
   { src: frozenLake, alt: 'The couple hiking beside a frozen lake below snowy peaks', width: 4, height: 3 },
   { src: ringByStream, alt: 'Holding up a ring while sitting by a mountain stream', width: 3, height: 4 },

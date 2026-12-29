@@ -22,7 +22,13 @@ export default function PhotoStrip({ photos }: { photos: Photo[] }) {
           <li key={photo.src ?? photo.alt} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
             {photo.src ? (
               // Photos further along only download when a guest scrolls near them.
-              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+              <img
+                src={photo.src}
+                alt={photo.alt}
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: photo.keep }}
+              />
             ) : (
               <span>{photo.alt}</span>
             )}
