@@ -36,6 +36,7 @@ export function createOpener({ load, show, save, forget }: Dependencies) {
       }
     } catch {
       if (request !== latest) return
+      forget()
       show({ loading: false, error: "The invitation couldn't be opened. Please try again." })
     }
   }
