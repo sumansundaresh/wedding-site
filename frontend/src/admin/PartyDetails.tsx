@@ -2,8 +2,10 @@ import { useState } from 'react'
 import type { WeddingEvent } from '../rsvp/api'
 import ReplySummary from '../rsvp/ReplySummary'
 import RsvpForm from '../rsvp/RsvpForm'
-import { createAccess, deleteParty, submitRsvpForParty, updateParty } from './api'
-import type { AccessDetails, Party } from './api'
+import { deleteParty, replaceLink, submitRsvpForParty, updateParty } from './api'
+import type { Party } from './api'
+import CopyLink from './CopyLink'
+import { guestLink } from './guestLink'
 import PartyForm from './PartyForm'
 
 type Props = {
@@ -14,13 +16,9 @@ type Props = {
 }
 
 export default function PartyDetails({ party, events, onChanged, onClose }: Props) {
-  const [access, setAccess] = useState<AccessDetails>()
-  const [copied, setCopied] = useState(false)
   const [editingReply, setEditingReply] = useState(false)
   const [error, setError] = useState('')
-  const { reply, hotels } = party.invitation
-
-  const link = access && `${window.location.origin}/rsvp#${access.linkCode}`
+  const { reply } = party.invitation
 
   async function attempt(action: () => Promise<void>) {
     setError('')
@@ -31,20 +29,12 @@ export default function PartyDetails({ party, events, onChanged, onClose }: Prop
     }
   }
 
-  function makeAccess() {
-    const warning = `Replace the link and password for ${party.name}? The old ones will stop working.`
-    if (party.hasAccess && !window.confirm(warning)) return
+  function replace() {
+    const warning = `Replace the link for ${party.name}? The old one will stop working, so they'll need the new one.`
+    if (!window.confirm(warning)) return
     attempt(async () => {
-      setAccess(await createAccess(party.id))
-      setCopied(false)
+      await replaceLink(party.id)
       await onChanged()
-    })
-  }
-
-  function copyAccess() {
-    attempt(async () => {
-      await navigator.clipboard.writeText(`RSVP link: ${link}\nPassword: ${access?.password}`)
-      setCopied(true)
     })
   }
 
@@ -78,32 +68,13 @@ export default function PartyDetails({ party, events, onChanged, onClose }: Prop
       </section>
 
       <section>
-        <h3>Private link and password</h3>
-        {access ? (
-          <>
-            <p>Copy these now. They can't be shown again, only replaced.</p>
-            <dl>
-              <dt>Link</dt>
-              <dd className="code">{link}</dd>
-              <dt>Password</dt>
-              <dd className="code">{access.password}</dd>
-            </dl>
-            <button type="button" onClick={copyAccess}>
-              {copied ? 'Copied' : 'Copy link and password'}
-            </button>
-          </>
-        ) : (
-          <>
-            <p>
-              {party.hasAccess
-                ? 'Already created. They can be replaced if they were lost.'
-                : 'Not created yet, so this party cannot reply online.'}
-            </p>
-            <button type="button" className="secondary" onClick={makeAccess}>
-              {party.hasAccess ? 'Replace link and password' : 'Create link and password'}
-            </button>
-          </>
-        )}
+        <h3>Private link</h3>
+        <p>This link stays the same. Anyone who has it can see and change this party's reply.</p>
+        <p className="code">{guestLink(party.linkCode)}</p>
+        <CopyLink linkCode={party.linkCode} partyName={party.name} />{' '}
+        <button type="button" className="secondary" onClick={replace}>
+          Replace link
+        </button>
       </section>
 
       <section>
@@ -121,7 +92,7 @@ export default function PartyDetails({ party, events, onChanged, onClose }: Prop
           />
         ) : (
           <>
-            {reply ? <ReplySummary reply={reply} hotels={hotels} events={events} /> : <p>No reply yet.</p>}
+            {reply ? <ReplySummary reply={reply} invitation={party.invitation} events={events} /> : <p>No reply yet.</p>}
             <button type="button" className="secondary" onClick={() => setEditingReply(true)}>
               {reply ? 'Change reply' : 'Enter reply for this party'}
             </button>

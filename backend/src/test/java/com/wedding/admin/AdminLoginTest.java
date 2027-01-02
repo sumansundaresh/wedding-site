@@ -38,7 +38,8 @@ class AdminLoginTest {
 			"importParties", "mutation { importParties(" + PARTY + ") }",
 			"updateParty", "mutation { updateParty(id: 1, " + PARTY + ") { id } }",
 			"deleteParty", "mutation { deleteParty(id: 1) }",
-			"createAccess", "mutation { createAccess(partyId: 1) { linkCode } }",
+			"replaceLink", "mutation { replaceLink(partyId: 1) { linkCode } }",
+			"setLinkShared", "mutation { setLinkShared(partyId: 1, linkCode: \\\"A\\\", shared: true) { id } }",
 			"submitRsvpForParty", "mutation { submitRsvpForParty(partyId: 1, " + RSVP + ") { id } }");
 
 	private static final List<String> PUBLIC_OPERATIONS = List.of("events", "rsvpDeadline", "invitation", "submitRsvp");

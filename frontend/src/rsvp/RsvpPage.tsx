@@ -1,55 +1,31 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { formatDate } from '../dates'
 import { openInvitation, submitRsvp } from './api'
-import type { Invitation, WeddingEvent } from './api'
+import { createOpener } from './opener'
+import type { Opened, OpenState } from './opener'
 import ReplySummary from './ReplySummary'
 import RsvpForm from './RsvpForm'
-
-type Opened = { code: string; invitation: Invitation; events: WeddingEvent[] }
+import { forgetCode, saveCode, savedCode } from './savedLink'
 
 // A private link looks like /rsvp#CODE. Browsers never send the part after "#"
 // to a server, which keeps the code out of server logs.
-const codeFromLink = () => window.location.hash.slice(1)
+const findCode = () => window.location.hash.slice(1) || savedCode()
 
 export default function RsvpPage() {
-  const [opened, setOpened] = useState<Opened>()
-  const [loading, setLoading] = useState(codeFromLink() !== '')
-  const [error, setError] = useState('')
-  const [editing, setEditing] = useState(false)
-
-  const open = useCallback(async (code: string) => {
-    setLoading(true)
-    setError('')
-    try {
-      const { invitation, events } = await openInvitation(code)
-      if (invitation) {
-        setOpened({ code, invitation, events })
-        setEditing(invitation.canReply && !invitation.reply)
-      } else {
-        setOpened(undefined)
-        setError("That invitation wasn't found. Please check the password in the invitation email.")
-      }
-    } catch {
-      setError("The invitation couldn't be opened. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const [{ loading, opened, error }, setState] = useState<OpenState>(() => ({ loading: findCode() !== '' }))
+  const [open] = useState(() =>
+    createOpener({ load: openInvitation, show: setState, save: saveCode, forget: forgetCode }),
+  )
 
   useEffect(() => {
     const openLink = () => {
-      if (codeFromLink()) open(codeFromLink())
+      const code = findCode()
+      if (code) open(code)
     }
     openLink()
     window.addEventListener('hashchange', openLink)
     return () => window.removeEventListener('hashchange', openLink)
   }, [open])
-
-  function submitPassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    open(String(new FormData(event.currentTarget).get('password')))
-  }
 
   if (loading) {
     return (
@@ -63,29 +39,38 @@ export default function RsvpPage() {
     return (
       <main>
         <h1>RSVP</h1>
-        <p>Use the private link in the invitation email, or enter the password from it.</p>
-        <form onSubmit={submitPassword}>
-          <label className="field">
-            Password
-            <input name="password" required autoComplete="off" autoCapitalize="characters" />
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <button type="submit">Open invitation</button>
-        </form>
+        {error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          <p>To reply, open the private link sent with the invitation. Each party has its own.</p>
+        )}
+        <p>
+          <a href="/">Back to the wedding site</a>
+        </p>
       </main>
     )
   }
 
-  const { code, invitation, events } = opened
+  // Opening another link removes this first, so nothing from one party carries over to the next.
+  return <InvitationPage {...opened} />
+}
+
+function InvitationPage({ code, events, invitation: loaded }: Opened) {
+  const [invitation, setInvitation] = useState(loaded)
+  const [editing, setEditing] = useState(loaded.canReply && !loaded.reply)
+  const [justSent, setJustSent] = useState(false)
   const deadline = formatDate(invitation.rsvpDeadline)
   const attending = invitation.reply?.guests.some((guest) => guest.eventIds.length > 0)
+  // "See you there, Sample Family!" reads better than "See you there, The Sample Family!"
+  const shortName = invitation.partyName.replace(/^the /i, '')
+  const greeting = attending ? `See you there, ${shortName}!` : `You'll be missed, ${shortName}!`
 
   return (
     <main>
       <p>
         <a href="/">Back to the wedding site</a>
       </p>
-      <h1>{invitation.partyName}</h1>
+      <h1>{invitation.reply && !editing ? greeting : invitation.partyName}</h1>
       {editing ? (
         <>
           <p>
@@ -96,9 +81,9 @@ export default function RsvpPage() {
             invitation={invitation}
             events={events}
             onSubmit={async (reply) => {
-              const saved = await submitRsvp(code, reply)
-              setOpened({ ...opened, invitation: saved })
+              setInvitation(await submitRsvp(code, reply))
               setEditing(false)
+              setJustSent(true)
               window.scrollTo(0, 0)
             }}
             onCancel={invitation.reply ? () => setEditing(false) : undefined}
@@ -106,17 +91,15 @@ export default function RsvpPage() {
         </>
       ) : (
         <>
-          {!invitation.reply && <p>No reply has been received.</p>}
-          {invitation.reply && !attending && <p role="status">Thank you for replying. You'll be missed!</p>}
-          {invitation.reply && attending && (
-            <>
-              <p role="status">Thank you! Your reply has been received.</p>
-              <ReplySummary reply={invitation.reply} hotels={invitation.hotels} events={events} />
-            </>
+          {justSent && <p role="status">Your reply has been saved. Thank you!</p>}
+          {invitation.reply ? (
+            <ReplySummary reply={invitation.reply} invitation={invitation} events={events} />
+          ) : (
+            <p>No reply has been received.</p>
           )}
           {invitation.canReply ? (
             <>
-              <p>This reply can be changed until {deadline}.</p>
+              <p>Your reply can be changed until {deadline}.</p>
               <button type="button" onClick={() => setEditing(true)}>
                 Change reply
               </button>

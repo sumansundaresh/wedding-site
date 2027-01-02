@@ -39,14 +39,14 @@ class RsvpApiTest {
 
 	@BeforeEach
 	void addTwoParties() {
-		addParty("Patel family", "Asha Patel", 3, "PATEL-LINK", "PATEL-PASS");
-		addParty("Lee family", "Jin Lee", 2, "LEE-LINK", "LEE-PASS");
+		addParty("Patel family", "Asha Patel", 3, "PATEL-LINK");
+		addParty("Lee family", "Jin Lee", 2, "LEE-LINK");
 	}
 
 	@Test
-	void opensTheSameInvitationWithTheLinkOrThePassword() {
+	void eachLinkOpensOnlyItsOwnInvitation() {
 		assertThat(open("PATEL-LINK").<String>read("$.partyName")).isEqualTo("Patel family");
-		assertThat(open("patel pass").<String>read("$.partyName")).isEqualTo("Patel family");
+		assertThat(open("LEE-LINK").<String>read("$.partyName")).isEqualTo("Lee family");
 	}
 
 	@Test
@@ -58,7 +58,7 @@ class RsvpApiTest {
 	void aWrongOrEmptyCodeOpensNothing() {
 		assertThat(run("query($code: String!) { invitation(code: $code) { partyName } }", Map.of("code", "nope"))
 			.<Map<String, Object>>getData()).containsEntry("invitation", null);
-		assertThat(run("query($code: String!) { invitation(code: $code) { partyName } }", Map.of("code", " - "))
+		assertThat(run("query($code: String!) { invitation(code: $code) { partyName } }", Map.of("code", ""))
 			.<Map<String, Object>>getData()).containsEntry("invitation", null);
 		assertThat(error("nope", null, List.of(guest(null, "Asha")), List.of())).contains("wasn't found");
 	}
@@ -127,13 +127,12 @@ class RsvpApiTest {
 			.contains("someone is attending");
 	}
 
-	private void addParty(String name, String invitee, int seats, String link, String password) {
-		db.sql("INSERT INTO party (name, invitee_name, seat_limit, link_token_hash, password_hash) VALUES (?, ?, ?, ?, ?)")
+	private void addParty(String name, String invitee, int seats, String link) {
+		db.sql("INSERT INTO party (name, invitee_name, seat_limit, link_code) VALUES (?, ?, ?, ?)")
 			.param(name)
 			.param(invitee)
 			.param(seats)
-			.param(AccessCodes.hash(link))
-			.param(AccessCodes.hash(password))
+			.param(link)
 			.update();
 	}
 

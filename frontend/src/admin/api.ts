@@ -11,9 +11,7 @@ export type PartyInput = {
   note: string | null
 }
 
-export type Party = PartyInput & { id: string; hasAccess: boolean; invitation: Invitation }
-
-export type AccessDetails = { linkCode: string; password: string }
+export type Party = PartyInput & { id: string; linkCode: string; linkSharedOn: string | null; invitation: Invitation }
 
 export async function logIn(password: string) {
   const response = await fetch('/auth/login', {
@@ -29,8 +27,8 @@ export const logOut = () => fetch('/auth/logout', { method: 'POST' })
 
 export const loadParties = () =>
   graphql<{ parties: Party[]; events: WeddingEvent[] }>(`{
-    parties { id name inviteeName email seatLimit hasAccess note invitation { ${INVITATION_FIELDS} } }
-    events { id name date location }
+    parties { id name inviteeName email seatLimit linkCode linkSharedOn note invitation { ${INVITATION_FIELDS} } }
+    events { id name date location dressCode }
   }`)
 
 export const addParty = (input: PartyInput) =>
@@ -47,11 +45,17 @@ export const updateParty = (id: string, input: PartyInput) =>
 
 export const deleteParty = (id: string) => graphql('mutation ($id: ID!) { deleteParty(id: $id) }', { id })
 
-export const createAccess = (partyId: string) =>
-  graphql<{ createAccess: AccessDetails }>(
-    'mutation ($partyId: ID!) { createAccess(partyId: $partyId) { linkCode password } }',
-    { partyId },
-  ).then((data) => data.createAccess)
+export const replaceLink = (partyId: string) =>
+  graphql('mutation ($partyId: ID!) { replaceLink(partyId: $partyId) { id } }', { partyId })
+
+/** Sends the link the admin saw, so the API can refuse if it has since been replaced. */
+export const setLinkShared = ({ id, linkCode }: Party, shared: boolean) =>
+  graphql(
+    `mutation ($id: ID!, $linkCode: String!, $shared: Boolean!) {
+      setLinkShared(partyId: $id, linkCode: $linkCode, shared: $shared) { id }
+    }`,
+    { id, linkCode, shared },
+  )
 
 export const submitRsvpForParty = (partyId: string, input: Reply) =>
   graphql(

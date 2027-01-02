@@ -26,8 +26,8 @@ class RsvpDeadlineTest {
 
 	@Test
 	void afterTheDeadlineAPartyCanLookButNotReply() {
-		db.sql("INSERT INTO party (name, invitee_name, seat_limit, link_token_hash) VALUES ('Late family', 'Asha', 2, ?)")
-			.param(AccessCodes.hash("LATE"))
+		db.sql("INSERT INTO party (name, invitee_name, seat_limit, link_code) VALUES ('Late family', 'Asha', 2, ?)")
+			.param("LATE")
 			.update();
 		var guest = new GuestInput(null, "Asha", false, false, false, null, List.of());
 

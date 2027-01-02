@@ -35,14 +35,17 @@ None of these are final, so keep them easy to change in one place.
 - Home shows names and dates first, then photos, a short intro, the two events side by side, and the RSVP button. Photos are a sideways strip on a computer and one large photo at a time on a phone. They only move when a guest moves them.
 - Tabs are added to the menu as each page is built.
 - FAQs go in the section they belong to.
-- Content to cover: home and about us, schedule, travel and hotels, registry, things to do, and FAQs (including dress code, parking and kids).
+- Content to cover: home and about us, schedule, travel and hotels, registry, things to do, and FAQs. Dress code goes with the main ceremony, and parking goes on Travel.
 
 ### Guest list and invitations
 
-- Admins enter each party's name, the person the invitation is issued to, email and seat limit. There is one email address per party, and it is optional.
+- Admins enter each party's name, the person the invitation is issued to, email and seat limit. The email address is optional and only for reference.
 - The guest list starts in a Google Sheet. The admin tool imports its tabs as CSV files, shows a preview to check, and never sends anything.
 - Party names are shown to guests, so nicknames and reminders from the sheet go in a private note that only admins see.
-- Each party gets a private link and its own unique password, both in the same invitation email.
+- Each party gets one permanent private link as soon as it is added. Admins can copy it at any time, and it only changes if an admin replaces it. There are no guest passwords.
+- Admins tick "Shared" once they have sent a party its link, and the date is saved. Replacing a link clears it.
+- The site sends no emails. We send each party its link ourselves.
+- The RSVP buttons on the other pages work after a guest opens their link, until they close the tab. Nothing is remembered after that, in case the computer is shared.
 - A party sees only its own invitation and can't go over its seat limit, so nobody can add surprise plus-ones.
 - Admins can enter or correct an RSVP for any party, for guests who reply by phone or have no email.
 
@@ -56,7 +59,7 @@ None of these are final, so keep them easy to change in one place.
 - Kids' meals are accounted for.
 - Parties staying at one of the two suggested hotels say yes or no to a shuttle for each event someone is attending. Other parties see a note that the shuttle only runs from those hotels. Parties attending neither event aren't asked about hotels or shuttles.
 - The deadline is **April 15, 2027**. Parties can edit their reply until then.
-- Parties get a confirmation email, and a reminder if they haven't replied.
+- The page confirms when a reply is saved. Guests who come back see a short summary of their reply, with a button to change it. The dashboard lists who hasn't replied, with their links, so we can follow up ourselves.
 
 ### Private dashboard
 
@@ -64,6 +67,7 @@ None of these are final, so keep them easy to change in one place.
 - Headcount for each event
 - Meal and dietary totals, and who has each need
 - Shuttle seats for each event and hotel, counting only the people attending that event
+- Seats accepted, declined and waiting, out of all the seats offered. Unused seats in a party that has replied count as declined.
 - Who hasn't replied
 - An export for the caterer
 
@@ -88,12 +92,12 @@ None of these are final, so keep them easy to change in one place.
 ## Information still needed
 
 - Welcome dinner venue name, and both addresses
+- Dress code. Nothing shows on the site until it is added to `application.yml`. Then it appears on Home, and as a reminder to guests who are coming.
 - Main ceremony time. The site says "Time to be confirmed" until it is added to `application.yml`.
 - Final guest count
 - Confirmed hotels, group rates, booking links and cutoff dates
 - Venmo and Zelle details, and which charities to include (add these to the site, not to this file)
 - Our list of favorite Bay Area places
-- Domain name
 
 ## Technical plan
 
@@ -126,10 +130,10 @@ To try GraphQL queries directly, open <http://localhost:8080/graphiql>. It only 
 
 To try the RSVP page, open one of the sample invitations. They only exist on your computer.
 
-| Party | Private link | Password |
-|---|---|---|
-| The Sample Family, 4 seats | <http://localhost:5173/rsvp#sample-family-link> | `sample-family` |
-| Sam Solo, 1 seat | <http://localhost:5173/rsvp#sample-solo-link> | `sample-solo` |
+| Party | Private link |
+|---|---|
+| The Sample Family, 4 seats | <http://localhost:5173/rsvp#sample-family-link> |
+| Sam Solo, 1 seat | <http://localhost:5173/rsvp#sample-solo-link> |
 
 The admin tool is at <http://localhost:5173/admin>. On your own computer the password is `local-admin-only`.
 
@@ -232,8 +236,7 @@ Costs are as noted in December 2026, so check them before signing up.
 | [GitHub](https://github.com/sumansundaresh/wedding-site) | Stores the code | Free | In use |
 | DigitalOcean PostgreSQL 18 | Database for the guest list and RSVPs | No extra cost | **Decided.** Database created, with its own limited login |
 | DigitalOcean [App Platform](https://www.digitalocean.com/pricing/app-platform) | Runs the API and the site | $5 a month at 512 MiB or $10 at 1 GiB | In use. The spec targets 512 MiB |
-| [Resend](https://resend.com/pricing) | Invitations, confirmations, reminders | Free up to 100 emails a day | Not confirmed |
-| Domain name | Site address, and needed to email guests | Small yearly fee | Not confirmed |
+| Domain name | Site address: <https://wedding.sumanandpaul.com> | Small yearly fee | In use |
 | Claude API key | Itinerary planner | Pay per use | Needed later |
 
 No SerpApi key is needed.
@@ -245,7 +248,8 @@ The database will hold guests' names, emails and allergies.
 - Within the wedding app, only the Java API talks to the database, using a limited login and never the server's admin login.
 - The live site takes its admin password from `WEDDING_ADMIN_PASSWORD`, and won't start without one of at least 12 characters. Use a long random one.
 - The Java code must check that each party sees only its own data. Cover this with tests.
-- Real links and passwords must be long random codes that we generate, because they are the only thing protecting an invitation.
+- Links are long random codes made by the database, because they are the only thing protecting an invitation. They are stored in readable form so admins can copy them, so anyone who can read the database can open any invitation.
+- The site asks search engines not to list it.
 - Any new admin query or change goes in `AdminDataFetcher.java`, which requires the admin login. A test fails if one is left unprotected.
 - Spring Boot serves the public React pages and assets. Admin data and changes require an authenticated session.
 - After 10 login attempts, a visitor has to wait up to 15 minutes. `LoginLimit.java` does this.
@@ -255,12 +259,12 @@ The database will hold guests' names, emails and allergies.
 
 ## Build order
 
-1. Create the starter API and site (done), then put them online.
-2. Create the guest list and RSVP tables in Postgres (done on your own computer, not on DigitalOcean yet).
-3. Build the RSVP form behind each party's private link (done, except emails).
-4. Build admin login and guest list entry, including creating or replacing a party's link and password (done).
+1. Create the starter API and site, then put them online (done).
+2. Create the guest list and RSVP tables in Postgres (done).
+3. Build the RSVP form behind each party's private link (done).
+4. Build admin login and guest list entry, including each party's permanent link (done).
 5. Build the dashboard and caterer export (done).
-6. Set up the domain, invitation emails, confirmations and reminders.
+6. Set up the domain (done).
 7. Fill in the Home (done), Travel and Registry pages.
 8. Build the Things To Do itinerary planner.
 9. Test with a few family members before inviting everyone.

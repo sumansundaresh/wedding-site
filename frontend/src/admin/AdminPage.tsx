@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../graphql'
 import type { WeddingEvent } from '../rsvp/api'
-import { addParty, loadParties, logIn, logOut } from './api'
+import { addParty, loadParties, logIn, logOut, setLinkShared } from './api'
 import type { Party } from './api'
+import CopyLink from './CopyLink'
 import Dashboard from './Dashboard'
 import ImportPage from './ImportPage'
+import LinkShared from './LinkShared'
 import PartyDetails from './PartyDetails'
 import PartyForm from './PartyForm'
+import { shortNote } from './sheet'
 
 type Data = { parties: Party[]; events: WeddingEvent[] }
 type View = { page: 'dashboard' } | { page: 'parties' } | { page: 'new' } | { page: 'import' } | { page: 'party'; id: string }
@@ -45,6 +48,11 @@ export default function AdminPage() {
       await load()
     })()
   }, [load])
+
+  async function changeShared(party: Party, shared: boolean) {
+    await setLinkShared(party, shared)
+    await load()
+  }
 
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -97,7 +105,12 @@ export default function AdminPage() {
       {error && <p role="alert">{error}</p>}
 
       {view.page === 'dashboard' && (
-        <Dashboard parties={parties} events={events} onOpen={(id) => setView({ page: 'party', id })} />
+        <Dashboard
+          parties={parties}
+          events={events}
+          onOpen={(id) => setView({ page: 'party', id })}
+          onSetShared={changeShared}
+        />
       )}
 
       {view.page === 'new' && (
@@ -160,12 +173,15 @@ export default function AdminPage() {
                       <button type="button" className="link" onClick={() => setView({ page: 'party', id: party.id })}>
                         {party.name}
                       </button>
-                      {party.note && <small>{party.note}</small>}
+                      {party.note && <small>{shortNote(party.note)}</small>}
                     </td>
                     <td>{party.inviteeName}</td>
                     <td>{party.seatLimit}</td>
                     <td>{replyStatus(party)}</td>
-                    <td>{party.hasAccess ? 'Created' : 'Not created'}</td>
+                    <td className="link-cell">
+                      <CopyLink icon linkCode={party.linkCode} partyName={party.name} />
+                      <LinkShared party={party} onChange={changeShared} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -47,7 +47,7 @@ const login = await fetch(url + '/auth/login', {
 assert.equal(login.status, 204)
 const cookie = login.headers.get('set-cookie').split(';')[0]
 const dashboard = async () => (await graphql(`{
-  parties { id name inviteeName email seatLimit hasAccess note invitation { ${fields} } }
+  parties { id name inviteeName email seatLimit linkCode note invitation { ${fields} } }
   events { id name date location }
 }`, {}, cookie)).parties
 
@@ -56,16 +56,11 @@ const imported = await graphql('mutation ($input: [PartyInput!]!) { importPartie
   { input: parties }, cookie)
 assert.equal(imported.importParties, parties.length)
 const codes = new Map()
-for (const party of await dashboard()) {
-  const { createAccess } = await graphql(
-    'mutation ($id: ID!) { createAccess(partyId: $id) { linkCode password } }',
-    { id: party.id }, cookie)
-  codes.set(party.name, createAccess)
-}
+for (const party of await dashboard()) codes.set(party.name, party.linkCode)
+assert.equal(new Set(codes.values()).size, parties.length)
 
 async function respond(party, i) {
-  const { linkCode, password } = codes.get(party.name)
-  const code = i % 2 ? linkCode : password
+  const code = codes.get(party.name)
   const { invitation, events } = await graphql(open, { code })
   assert.equal(invitation.partyName, party.name)
   assert.equal(invitation.reply, null)
@@ -87,7 +82,7 @@ async function respond(party, i) {
     reply = (await graphql(save, { code, input: edit })).submitRsvp.reply
     assert.deepEqual(reply, edit)
   }
-  const reopened = await graphql(open, { code: i % 2 ? password : linkCode })
+  const reopened = await graphql(open, { code })
   assert.deepEqual(reopened.invitation.reply, reply)
   return [party.name, reply]
 }
@@ -100,7 +95,10 @@ for (let i = 0; i < parties.length; i += concurrency) {
   for (const [name, reply] of replies) expected.set(name, reply)
   const rows = await dashboard()
   assert.equal(rows.length, parties.length)
-  for (const row of rows) assert.deepEqual(row.invitation.reply, expected.get(row.name) ?? null)
+  for (const row of rows) {
+    assert.deepEqual(row.invitation.reply, expected.get(row.name) ?? null)
+    assert.equal(row.linkCode, codes.get(row.name))
+  }
 }
 console.log(`${expected.size} parties verified in ${((performance.now() - start) / 1000).toFixed(2)}s`)
 for (const [operation, times] of timings) {

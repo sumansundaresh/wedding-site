@@ -1,6 +1,6 @@
 import { graphql } from '../graphql'
 
-export type WeddingEvent = { id: string; name: string; date: string; location: string }
+export type WeddingEvent = { id: string; name: string; date: string; location: string; dressCode?: string | null }
 
 export type Guest = {
   id?: string
@@ -42,7 +42,7 @@ export function openInvitation(code: string) {
   return graphql<{ invitation: Invitation | null; events: WeddingEvent[] }>(
     `query ($code: String!) {
       invitation(code: $code) { ${INVITATION_FIELDS} }
-      events { id name date location }
+      events { id name date location dressCode }
     }`,
     { code },
   )

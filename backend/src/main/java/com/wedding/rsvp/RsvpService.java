@@ -95,9 +95,9 @@ public class RsvpService {
 	private Optional<Party> findParty(String code, String lock) {
 		return db.sql("""
 				SELECT id, name, invitee_name, seat_limit FROM party
-				WHERE link_token_hash = :hash OR password_hash = :hash
+				WHERE link_code = :code
 				""" + lock)
-			.param("hash", AccessCodes.hash(code))
+			.param("code", code)
 			.query(Party.class)
 			.optional();
 	}

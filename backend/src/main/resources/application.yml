@@ -45,7 +45,7 @@ wedding:
     - id: ceremony
       name: Main ceremony
       date: 2027-05-23
-      # Add a "time" here once it is confirmed.
+      # Add a "time" and a "dress-code" here once they are confirmed.
       location: San Ramon, CA
       food: Set lunch menu served on a banana leaf
 
