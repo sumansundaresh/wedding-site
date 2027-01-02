@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Party } from './api.ts'
-import { guestFacingName, parseCsv, readSheet } from './sheet.ts'
+import { guestFacingName, parseCsv, readSheet, shortNote } from './sheet.ts'
 
 const friends = {
   name: 'Guest list - Friends.csv',
@@ -58,7 +58,14 @@ test('reads both kinds of tab and skips blanks, totals and repeated headings', (
       ['Jin', 'Jin', 1, 'Family, Tier 1'],
     ],
   )
-  assert.equal(rows[0].note, 'Sheet: Asha (climber)+Ravi, Portland, OR, Sam')
+  assert.equal(rows[0].note, 'Source: Friends | Side: Sam | From: Portland, OR | Sheet entry: Asha (climber)+Ravi')
+  assert.equal(rows[4].note, 'Source: Family | Sheet entry: Lee & Kim')
+})
+
+test('shortens notes in the guest list without hiding what an admin wrote', () => {
+  assert.equal(shortNote('Source: Friends | Side: Sam | From: Norway | Sheet entry: Jin+1?'), 'Source: Friends | Side: Sam')
+  assert.equal(shortNote('Source: Friends | Sheet entry: Jin | Call Jin first'), 'Source: Friends | Call Jin first')
+  assert.equal(shortNote('Needs a ramp'), 'Needs a ramp')
 })
 
 test('flags rows to check, and leaves out people who declined', () => {
@@ -73,7 +80,7 @@ test('flags rows to check, and leaves out people who declined', () => {
 })
 
 test('does not add a party twice, even if it was renamed', () => {
-  const rows = readSheet([family], [existing('lee & kim', null), existing('Mira Rao', 'Sheet: Mira &')])
+  const rows = readSheet([family], [existing('lee & kim', null), existing('Mira Rao', 'Source: Family | Sheet entry: Mira &')])
   assert.deepEqual(
     rows.filter((row) => row.flag === 'Already in the guest list').map((row) => [row.name, row.include]),
     [

@@ -9,6 +9,7 @@ import Dashboard from './Dashboard'
 import ImportPage from './ImportPage'
 import PartyDetails from './PartyDetails'
 import PartyForm from './PartyForm'
+import { shortNote } from './sheet'
 
 type Data = { parties: Party[]; events: WeddingEvent[] }
 type View = { page: 'dashboard' } | { page: 'parties' } | { page: 'new' } | { page: 'import' } | { page: 'party'; id: string }
@@ -161,13 +162,13 @@ export default function AdminPage() {
                       <button type="button" className="link" onClick={() => setView({ page: 'party', id: party.id })}>
                         {party.name}
                       </button>
-                      {party.note && <small>{party.note}</small>}
+                      {party.note && <small>{shortNote(party.note)}</small>}
                     </td>
                     <td>{party.inviteeName}</td>
                     <td>{party.seatLimit}</td>
                     <td>{replyStatus(party)}</td>
                     <td>
-                      <CopyLink linkCode={party.linkCode} partyName={party.name} />
+                      <CopyLink icon linkCode={party.linkCode} partyName={party.name} />
                     </td>
                   </tr>
                 ))}

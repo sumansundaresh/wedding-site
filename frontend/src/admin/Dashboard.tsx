@@ -66,17 +66,21 @@ export default function Dashboard({ parties, events, onOpen }: Props) {
       <button type="button" onClick={downloadCsv}>
         Download caterer list
       </button>
-      <h2>Waiting for a reply ({waiting.length})</h2>
-      <ul>
-        {waiting.map((party) => (
-          <li key={party.id}>
-            <button type="button" className="link" onClick={() => onOpen(party.id)}>
-              {party.name}
-            </button>{' '}
-            <CopyLink linkCode={party.linkCode} partyName={party.name} />
-          </li>
-        ))}
-      </ul>
+      <details className="waiting-list">
+        <summary>
+          <h2>Waiting for a reply ({waiting.length})</h2>
+        </summary>
+        <ul>
+          {waiting.map((party) => (
+            <li key={party.id}>
+              <button type="button" className="link" onClick={() => onOpen(party.id)}>
+                {party.name}
+              </button>
+              <CopyLink icon linkCode={party.linkCode} partyName={party.name} />
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   )
 }

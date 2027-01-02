@@ -472,3 +472,60 @@ td.seats {
 .seats-summary .waiting {
   --seat-color: #ddd4c5;
 }
+
+/* Small copy button for lists */
+button.icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: #7a3b2e;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+button.icon:hover {
+  background: #f1e9dc;
+}
+
+button.icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* Dashboard waiting list, closed until clicked */
+.waiting-list {
+  margin-top: 1.5rem;
+}
+
+.waiting-list summary {
+  cursor: pointer;
+}
+
+.waiting-list h2 {
+  display: inline;
+}
+
+.waiting-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.25rem 1.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waiting-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}

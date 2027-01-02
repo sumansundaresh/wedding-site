@@ -54,6 +54,15 @@ export function guestFacingName(who: string) {
   return name || who
 }
 
+const SEPARATOR = ' | '
+
+/** The note for the guest list, such as "Source: Friends | Side: Sam". The party's page shows all of it. */
+export const shortNote = (note: string) =>
+  note
+    .split(SEPARATOR)
+    .filter((part) => !/^(From|Sheet entry): /.test(part))
+    .join(SEPARATOR)
+
 /** Google names a downloaded tab "Spreadsheet name - Tab name.csv". */
 const tabName = (fileName: string) => fileName.replace(/\.csv$/i, '').split(' - ').at(-1) ?? fileName
 
@@ -74,7 +83,8 @@ function readTab(fileName: string, text: string) {
 
     const name = guestFacingName(who)
     const size = value('# party', '# in party')
-    const details = [value('coming from'), value('whose friend/family')].filter(Boolean)
+    const side = value('whose friend/family')
+    const from = value('coming from')
     const seatLimit = Number.parseInt(size, 10)
     const declined = value('attending?').toLowerCase() === 'no' || value('rsvp (green)') === '0'
     rows.push({
@@ -84,7 +94,9 @@ function readTab(fileName: string, text: string) {
       inviteeName: name.split(' & ')[0],
       email: value('email') || null,
       seatLimit: seatLimit > 0 ? seatLimit : 1,
-      note: ['Sheet: ' + who, ...details].join(', '),
+      note: [`Source: ${tabName(fileName)}`, side && `Side: ${side}`, from && `From: ${from}`, `Sheet entry: ${who}`]
+        .filter(Boolean)
+        .join(SEPARATOR),
       include: !declined,
       declined,
       flag: declined ? 'Not coming, according to the sheet' : seatLimit > 0 ? undefined : 'No party size in the sheet',
