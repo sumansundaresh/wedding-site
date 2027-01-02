@@ -2,6 +2,7 @@ package com.wedding.rsvp;
 
 import static com.wedding.Rules.require;
 
+import java.sql.Types;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -39,7 +40,7 @@ public class RsvpService {
 		this.wedding = wedding;
 	}
 
-	private record Party(long id, String name, String inviteeName, int seatLimit) {
+	private record Party(long id, String name, String inviteeName, int seatLimit, Integer catSittingWeeks) {
 	}
 
 	@Transactional(readOnly = true)
@@ -57,10 +58,23 @@ public class RsvpService {
 		return toInvitation(party);
 	}
 
+	/** Saves an offer to cat sit, or withdraws it if "weeks" is empty. The RSVP deadline doesn't apply. */
+	@Transactional
+	public Invitation offerCatSitting(String code, Integer weeks) {
+		require(weeks == null || weeks == 1 || weeks == 2, "Please choose 1 or 2 weeks.");
+		db.sql("UPDATE party SET cat_sitting_weeks = :weeks WHERE link_code = :code")
+			.param("weeks", weeks, Types.INTEGER)
+			.param("code", code)
+			.update();
+		return findInvitation(code).orElseThrow(() -> new DgsBadRequestException("Your invitation wasn't found."));
+	}
+
 	/** For admins: every party's invitation, by party id. */
 	@Transactional(readOnly = true)
 	public Map<Long, Invitation> findAllInvitations() {
-		List<Party> parties = db.sql("SELECT id, name, invitee_name, seat_limit FROM party").query(Party.class).list();
+		List<Party> parties = db.sql("SELECT id, name, invitee_name, seat_limit, cat_sitting_weeks FROM party")
+			.query(Party.class)
+			.list();
 		Map<Long, Reply> replies = findReplies(parties.stream().map(Party::id).toList());
 		return parties.stream()
 			.collect(Collectors.toMap(Party::id, party -> toInvitation(party, replies.get(party.id()))));
@@ -69,7 +83,7 @@ public class RsvpService {
 	/** For admins: saves a reply without a code, even after the deadline. */
 	@Transactional
 	public void submitForParty(long partyId, RsvpInput input) {
-		Party party = db.sql("SELECT id, name, invitee_name, seat_limit FROM party WHERE id = ? FOR UPDATE")
+		Party party = db.sql("SELECT id, name, invitee_name, seat_limit, cat_sitting_weeks FROM party WHERE id = ? FOR UPDATE")
 			.param(partyId)
 			.query(Party.class)
 			.optional()
@@ -94,7 +108,7 @@ public class RsvpService {
 
 	private Optional<Party> findParty(String code, String lock) {
 		return db.sql("""
-				SELECT id, name, invitee_name, seat_limit FROM party
+				SELECT id, name, invitee_name, seat_limit, cat_sitting_weeks FROM party
 				WHERE link_code = :code
 				""" + lock)
 			.param("code", code)
@@ -221,7 +235,7 @@ public class RsvpService {
 
 	private Invitation toInvitation(Party party, Reply reply) {
 		return new Invitation(party.name(), party.inviteeName(), party.seatLimit(), wedding.rsvpDeadline(),
-				wedding.isRsvpOpen(), wedding.hotels(), reply);
+				wedding.isRsvpOpen(), wedding.hotels(), reply, party.catSittingWeeks(), wedding.zelle());
 	}
 
 	/** Loads any number of replies with the same four queries. Parties without a reply are left out. */

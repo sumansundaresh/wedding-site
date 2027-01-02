@@ -31,7 +31,7 @@ grep -q 'id="root"' <<< "$home"
 if [[ -n ${GITHUB_SHA:-} ]]; then
   test "$(curl -fsS "$url/assets/revision.txt")" = "$GITHUB_SHA"
 fi
-for route in /admin /rsvp; do
+for route in /admin /registry /rsvp; do
   test "$(curl -fsS "$url$route")" = "$home"
 done
 for ext in js css; do

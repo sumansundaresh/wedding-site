@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class SiteController {
 
-	@GetMapping({"/", "/admin", "/rsvp"})
+	@GetMapping({"/", "/admin", "/registry", "/rsvp"})
 	String site() {
 		return "forward:/index.html";
 	}

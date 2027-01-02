@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatDate, formatShortDate } from '../dates'
 import { graphql } from '../graphql'
+import SiteNav from '../SiteNav'
 import WhatToWear from '../WhatToWear'
 import PhotoStrip from './PhotoStrip'
 import { photos } from './photos'
@@ -30,9 +31,7 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <nav aria-label="Main">
-        <a href="/rsvp">RSVP</a>
-      </nav>
+      <SiteNav />
       <main>
         <header>
           <h1>Suman & Paul</h1>

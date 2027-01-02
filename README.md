@@ -80,8 +80,10 @@ None of these are final, so keep them easy to change in one place.
 
 - No physical gifts needed.
 - Honeymoon fund by Zelle or Venmo, to avoid fees.
-- Option to donate to one of our favorite charities instead.
-- Zelle details are shown only to invited guests.
+- The page has three parts: **Give a trip** (honeymoon ideas, Venmo, Zelle or cash), **Give time** (live-in cat sitting) and **Give back** (favorite charities).
+- Zelle and cat sitting are shown only to guests who have opened their private link in that tab.
+- A party can offer to cat sit for 1 or 2 weeks, change it or withdraw it. Offers appear on the admin dashboard.
+- The live site's Venmo username and Zelle details are set in DigitalOcean as `WEDDING_VENMO` and `WEDDING_ZELLE`. Each stays hidden until it is set.
 
 ### Things to do in the Bay Area
 
@@ -95,7 +97,8 @@ None of these are final, so keep them easy to change in one place.
 - Main ceremony time. The site says "Time to be confirmed" until it is added to `application.yml`.
 - Final guest count
 - Confirmed hotels, group rates, booking links and cutoff dates
-- Venmo and Zelle details, and which charities to include (add these to the site, not to this file)
+- Venmo and Zelle details, to set in DigitalOcean, never in this project's files
+- A photo of the cats
 - Our list of favorite Bay Area places
 
 ## Technical plan
@@ -264,7 +267,7 @@ The database will hold guests' names, emails and allergies.
 4. Build admin login and guest list entry, including each party's permanent link (done).
 5. Build the dashboard and caterer export (done).
 6. Set up the domain (done).
-7. Fill in the Home (done), Travel and Registry pages.
+7. Fill in the Home (done), Registry (done) and Travel pages.
 8. Build the Things To Do itinerary planner.
 9. Test with a few family members before inviting everyone.
 

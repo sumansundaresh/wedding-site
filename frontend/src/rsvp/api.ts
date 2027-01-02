@@ -22,6 +22,8 @@ export type Invitation = {
   canReply: boolean
   hotels: { id: string; name: string }[]
   reply: Reply | null
+  /** How long the party has offered to cat sit for, if they have. */
+  catSittingWeeks: number | null
 }
 
 /** Everyone in the party going to an event needs a shuttle seat, for example "1 seat" or "4 seats". */
@@ -31,7 +33,7 @@ export function seatsFor(eventId: string, guests: Guest[]) {
 }
 
 export const INVITATION_FIELDS = `
-  partyName inviteeName seatLimit rsvpDeadline canReply
+  partyName inviteeName seatLimit rsvpDeadline canReply catSittingWeeks
   hotels { id name }
   reply {
     hotelId shuttleEventIds

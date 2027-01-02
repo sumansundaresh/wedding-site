@@ -22,12 +22,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Uses the API the way the RSVP page does. Each test's changes are undone afterwards. */
 @Import(TestDatabase.class)
-@SpringBootTest(properties = "wedding.rsvp-deadline=2999-01-01")
+@SpringBootTest(properties = { "wedding.rsvp-deadline=2999-01-01", "wedding.venmo= ", "wedding.zelle=test@example.com" })
 @Transactional
 class RsvpApiTest {
 
 	private static final String INVITATION = """
-			{ partyName inviteeName seatLimit canReply reply {
+			{ partyName inviteeName seatLimit canReply catSittingWeeks zelle reply {
 			    hotelId shuttleEventIds guests { id name child vegan glutenFree allergyNotes eventIds } } }
 			""";
 
@@ -125,6 +125,37 @@ class RsvpApiTest {
 			.contains("suggested hotels");
 		assertThat(error("LEE-LINK", "san-ramon-marriott", List.of(guest(null, "A")), List.of("ceremony")))
 			.contains("someone is attending");
+	}
+
+	@Test
+	void aPartyCanOfferChangeAndWithdrawCatSitting() {
+		assertThat(open("PATEL-LINK").<Integer>read("$.catSittingWeeks")).isNull();
+
+		for (Integer weeks : Arrays.asList(1, 2, null)) {
+			assertThat(offer("PATEL-LINK", weeks).getErrors()).isEmpty();
+			assertThat(open("PATEL-LINK").<Integer>read("$.catSittingWeeks")).isEqualTo(weeks);
+			assertThat(open("LEE-LINK").<Integer>read("$.catSittingWeeks")).isNull();
+		}
+	}
+
+	@Test
+	void refusesCatSittingOffersThatBreakTheRules() {
+		assertThat(offer("PATEL-LINK", 3).getErrors().getFirst().getMessage()).contains("1 or 2 weeks");
+		assertThat(offer("nope", 1).getErrors().getFirst().getMessage()).contains("wasn't found");
+	}
+
+	@Test
+	void showsZelleOnlyWithAnInvitationAndHidesEmptyPaymentDetails() {
+		assertThat(open("PATEL-LINK").<String>read("$.zelle")).isEqualTo("test@example.com");
+		assertThat(run("{ zelle }", Map.of()).getErrors()).isNotEmpty();
+		assertThat(run("{ venmo }", Map.of()).<Map<String, Object>>getData()).containsEntry("venmo", null);
+	}
+
+	private ExecutionResult offer(String code, Integer weeks) {
+		Map<String, Object> variables = new HashMap<>(Map.of("code", code));
+		variables.put("weeks", weeks);
+		return run("mutation($code: String!, $weeks: Int) { offerCatSitting(code: $code, weeks: $weeks) { partyName } }",
+				variables);
 	}
 
 	private void addParty(String name, String invitee, int seats, String link) {

@@ -42,7 +42,8 @@ class AdminLoginTest {
 			"setLinkShared", "mutation { setLinkShared(partyId: 1, linkCode: \\\"A\\\", shared: true) { id } }",
 			"submitRsvpForParty", "mutation { submitRsvpForParty(partyId: 1, " + RSVP + ") { id } }");
 
-	private static final List<String> PUBLIC_OPERATIONS = List.of("events", "rsvpDeadline", "invitation", "submitRsvp");
+	private static final List<String> PUBLIC_OPERATIONS = List.of("events", "rsvpDeadline", "venmo", "invitation",
+			"submitRsvp", "offerCatSitting");
 
 	@LocalServerPort
 	int port;

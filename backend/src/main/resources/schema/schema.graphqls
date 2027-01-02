@@ -5,6 +5,9 @@ type Query {
   "The last day to reply, as an ISO date."
   rsvpDeadline: String!
 
+  "The Venmo username for the honeymoon fund. Empty until it is set."
+  venmo: String
+
   "One party's invitation. The code is from their private link. Empty if the code is wrong."
   invitation(code: String!): Invitation
 
@@ -15,6 +18,8 @@ type Query {
 type Mutation {
   "Saves a party's reply, replacing any earlier one."
   submitRsvp(code: String!, input: RsvpInput!): Invitation!
+  "Saves a party's offer to cat and house sit for 1 or 2 weeks. Leave weeks out to withdraw it."
+  offerCatSitting(code: String!, weeks: Int): Invitation!
 
   "Admins only."
   addParty(input: PartyInput!): Party!
@@ -87,6 +92,10 @@ type Invitation {
   hotels: [Hotel!]!
   "Empty until the party replies."
   reply: Reply
+  "How many weeks the party has offered to cat and house sit for. Empty if they haven't offered."
+  catSittingWeeks: Int
+  "How to pay by Zelle. Only invited guests can see it. Empty until it is set."
+  zelle: String
 }
 
 type Reply {

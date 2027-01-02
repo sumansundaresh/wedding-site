@@ -25,4 +25,9 @@ public class RsvpDataFetcher {
 		return rsvps.submit(code, input);
 	}
 
+	@DgsMutation
+	public Invitation offerCatSitting(@InputArgument String code, @InputArgument Integer weeks) {
+		return rsvps.offerCatSitting(code, weeks);
+	}
+
 }
