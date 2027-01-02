@@ -49,7 +49,7 @@ wedding:
       # Add a "time" here once it is confirmed.
       location: San Ramon, CA
       food: Set lunch menu served on a banana leaf
-      dress-code: Shoulders and knees covered. Any colors except white or black. Grass-friendly shoes.
+      dress-code: Shoulders, knees covered. Any colors except white or black. Grass-friendly shoes.
 
 ---
 # Only for "./gradlew bootRun" on your own computer. The deployed app gets its

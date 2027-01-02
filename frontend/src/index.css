@@ -614,6 +614,7 @@ label.shared [role='alert'] {
 }
 
 .home .wear {
+  max-width: 66rem;
   margin: 2rem auto 0;
   border: 0;
 }
