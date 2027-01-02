@@ -18,7 +18,7 @@ type Props = {
 export default function PartyDetails({ party, events, onChanged, onClose }: Props) {
   const [editingReply, setEditingReply] = useState(false)
   const [error, setError] = useState('')
-  const { reply, hotels } = party.invitation
+  const { reply } = party.invitation
 
   async function attempt(action: () => Promise<void>) {
     setError('')
@@ -92,7 +92,7 @@ export default function PartyDetails({ party, events, onChanged, onClose }: Prop
           />
         ) : (
           <>
-            {reply ? <ReplySummary reply={reply} hotels={hotels} events={events} /> : <p>No reply yet.</p>}
+            {reply ? <ReplySummary reply={reply} invitation={party.invitation} events={events} /> : <p>No reply yet.</p>}
             <button type="button" className="secondary" onClick={() => setEditingReply(true)}>
               {reply ? 'Change reply' : 'Enter reply for this party'}
             </button>

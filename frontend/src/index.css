@@ -370,28 +370,56 @@ td.seats {
 /* RSVP summary */
 .summary {
   margin: 1rem 0 1.5rem;
-  border-top: 1px solid #e6dfd3;
+  overflow-wrap: anywhere;
 }
 
-.summary > div {
+.summary ul {
   display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 1rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid #e6dfd3;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary li {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e6dfd3;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.summary li.attending {
+  border-color: #b9ceb4;
+  background: #eef4ec;
+}
+
+.summary li > * {
+  display: block;
+}
+
+.summary small {
+  margin-bottom: 0.4rem;
+  color: #6b6459;
+}
+
+.summary .status {
+  color: #3f6a3b;
+  font-weight: 600;
+}
+
+.summary dl > div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  column-gap: 1rem;
 }
 
 .summary dt {
   margin: 0;
 }
 
-.summary small,
-.summary span {
-  display: block;
-}
-
 .summary dd {
-  overflow-wrap: anywhere;
+  grid-column: 2;
 }
 
 /* Dashboard seat summary */

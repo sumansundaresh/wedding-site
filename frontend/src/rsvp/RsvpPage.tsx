@@ -78,13 +78,16 @@ export default function RsvpPage() {
   const { code, invitation, events } = opened
   const deadline = formatDate(invitation.rsvpDeadline)
   const attending = invitation.reply?.guests.some((guest) => guest.eventIds.length > 0)
+  // "See you there, Sample Family!" reads better than "See you there, The Sample Family!"
+  const shortName = invitation.partyName.replace(/^the /i, '')
+  const greeting = attending ? `See you there, ${shortName}!` : `You'll be missed, ${shortName}!`
 
   return (
     <main>
       <p>
         <a href="/">Back to the wedding site</a>
       </p>
-      <h1>{invitation.partyName}</h1>
+      <h1>{invitation.reply && !editing ? greeting : invitation.partyName}</h1>
       {editing ? (
         <>
           <p>
@@ -106,20 +109,15 @@ export default function RsvpPage() {
         </>
       ) : (
         <>
-          {justSent && (
-            <p role="status">{attending ? 'Thank you! Your reply has been saved.' : "Thank you for replying. You'll be missed!"}</p>
-          )}
+          {justSent && <p role="status">Your reply has been saved. Thank you!</p>}
           {invitation.reply ? (
-            <>
-              <h2>Your reply</h2>
-              <ReplySummary reply={invitation.reply} hotels={invitation.hotels} events={events} />
-            </>
+            <ReplySummary reply={invitation.reply} invitation={invitation} events={events} />
           ) : (
             <p>No reply has been received.</p>
           )}
           {invitation.canReply ? (
             <>
-              <p>It can be changed until {deadline}.</p>
+              <p>Your reply can be changed until {deadline}.</p>
               <button type="button" onClick={() => setEditing(true)}>
                 Change reply
               </button>
