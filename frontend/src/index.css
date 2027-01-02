@@ -553,3 +553,73 @@ label.shared [role='alert'] {
   max-width: 16rem;
   white-space: normal;
 }
+
+/* Dress code */
+.wear {
+  max-width: 54rem;
+  margin: 1.5rem auto;
+  padding: 1.25rem 1rem;
+  border: 1px solid #e6dfd3;
+  border-radius: 0.5rem;
+}
+
+.wear h2,
+.wear h3,
+.wear p {
+  margin: 0;
+}
+
+.wear h2 {
+  font-size: 1.35rem;
+}
+
+.wear h3 {
+  font-size: 1rem;
+}
+
+.wear ul {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.wear li {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.wear img {
+  width: 100%;
+  height: auto;
+}
+
+.wear ul + p {
+  color: #6b6459;
+}
+
+.swatches {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.swatches span {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+}
+
+.home .wear {
+  max-width: 66rem;
+  margin: 2rem auto 0;
+  border: 0;
+}
+
+.home .wear ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatDate, formatShortDate } from '../dates'
 import { graphql } from '../graphql'
+import WhatToWear from '../WhatToWear'
 import PhotoStrip from './PhotoStrip'
 import { photos } from './photos'
 
@@ -60,10 +61,11 @@ export default function HomePage() {
               <p>{formatShortDate(event.date)}</p>
               <p>{event.time ?? 'Time to be confirmed'}</p>
               <p>{event.location}</p>
-              {event.dressCode && <p>Dress code: {event.dressCode}</p>}
             </section>
           ))}
         </div>
+
+        {schedule && <WhatToWear events={schedule.events} />}
 
         <div className="cta">
           <a className="button" href="/rsvp">
