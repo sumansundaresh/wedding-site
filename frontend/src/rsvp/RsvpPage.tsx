@@ -1,45 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatDate } from '../dates'
 import { openInvitation, submitRsvp } from './api'
-import type { Invitation, WeddingEvent } from './api'
+import { createOpener } from './opener'
+import type { Opened, OpenState } from './opener'
 import ReplySummary from './ReplySummary'
 import RsvpForm from './RsvpForm'
 import { forgetCode, saveCode, savedCode } from './savedLink'
-
-type Opened = { code: string; invitation: Invitation; events: WeddingEvent[] }
 
 // A private link looks like /rsvp#CODE. Browsers never send the part after "#"
 // to a server, which keeps the code out of server logs.
 const findCode = () => window.location.hash.slice(1) || savedCode()
 
 export default function RsvpPage() {
-  const [opened, setOpened] = useState<Opened>()
-  const [loading, setLoading] = useState(findCode() !== '')
-  const [error, setError] = useState('')
-  const [editing, setEditing] = useState(false)
-  const [justSent, setJustSent] = useState(false)
-
-  const open = useCallback(async (code: string) => {
-    setLoading(true)
-    setError('')
-    try {
-      const { invitation, events } = await openInvitation(code)
-      if (invitation) {
-        saveCode(code)
-        setOpened({ code, invitation, events })
-        setJustSent(false)
-        setEditing(invitation.canReply && !invitation.reply)
-      } else {
-        forgetCode()
-        setOpened(undefined)
-        setError("That invitation wasn't found. Please check the link, or ask the hosts to send it again.")
-      }
-    } catch {
-      setError("The invitation couldn't be opened. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const [{ loading, opened, error }, setState] = useState<OpenState>(() => ({ loading: findCode() !== '' }))
+  const [open] = useState(() =>
+    createOpener({ load: openInvitation, show: setState, save: saveCode, forget: forgetCode }),
+  )
 
   useEffect(() => {
     const openLink = () => {
@@ -75,7 +51,14 @@ export default function RsvpPage() {
     )
   }
 
-  const { code, invitation, events } = opened
+  // Opening another link removes this first, so nothing from one party carries over to the next.
+  return <InvitationPage {...opened} />
+}
+
+function InvitationPage({ code, events, invitation: loaded }: Opened) {
+  const [invitation, setInvitation] = useState(loaded)
+  const [editing, setEditing] = useState(loaded.canReply && !loaded.reply)
+  const [justSent, setJustSent] = useState(false)
   const deadline = formatDate(invitation.rsvpDeadline)
   const attending = invitation.reply?.guests.some((guest) => guest.eventIds.length > 0)
   // "See you there, Sample Family!" reads better than "See you there, The Sample Family!"
@@ -98,8 +81,7 @@ export default function RsvpPage() {
             invitation={invitation}
             events={events}
             onSubmit={async (reply) => {
-              const saved = await submitRsvp(code, reply)
-              setOpened({ ...opened, invitation: saved })
+              setInvitation(await submitRsvp(code, reply))
               setEditing(false)
               setJustSent(true)
               window.scrollTo(0, 0)

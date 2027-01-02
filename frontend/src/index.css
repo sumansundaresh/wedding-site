@@ -548,3 +548,8 @@ label.shared {
 .link-cell {
   white-space: nowrap;
 }
+
+label.shared [role='alert'] {
+  max-width: 16rem;
+  white-space: normal;
+}

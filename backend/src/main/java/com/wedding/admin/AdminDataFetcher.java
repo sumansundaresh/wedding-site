@@ -57,8 +57,9 @@ public class AdminDataFetcher {
 	}
 
 	@DgsMutation
-	public AdminParty setLinkShared(@InputArgument Long partyId, @InputArgument boolean shared) {
-		parties.setLinkShared(partyId, shared);
+	public AdminParty setLinkShared(@InputArgument Long partyId, @InputArgument String linkCode,
+			@InputArgument boolean shared) {
+		parties.setLinkShared(partyId, linkCode, shared);
 		return parties.find(partyId);
 	}
 

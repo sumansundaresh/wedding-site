@@ -122,6 +122,17 @@ class AdminApiTest {
 	}
 
 	@Test
+	void sharingAnOldLinkDoesNotMarkItsReplacement() {
+		String id = addParty(4);
+		String old = linkCode();
+		succeed(run("mutation($id: ID!) { replaceLink(partyId: $id) { id } }", Map.of("id", id)));
+
+		assertThat(message(markShared(id, old, true))).contains("refresh the page");
+
+		assertThat(sharedOn()).isNull();
+	}
+
+	@Test
 	void replacingALinkStopsTheOldOneWorking() {
 		String id = addParty(4);
 		String old = linkCode();
@@ -218,8 +229,14 @@ class AdminApiTest {
 	}
 
 	private void markShared(String id, boolean shared) {
-		succeed(run("mutation($id: ID!, $shared: Boolean!) { setLinkShared(partyId: $id, shared: $shared) { id } }",
-				Map.of("id", id, "shared", shared)));
+		succeed(markShared(id, linkCode(), shared));
+	}
+
+	private ExecutionResult markShared(String id, String link, boolean shared) {
+		return run("""
+				mutation($id: ID!, $link: String!, $shared: Boolean!) {
+				  setLinkShared(partyId: $id, linkCode: $link, shared: $shared) { id }
+				}""", Map.of("id", id, "link", link, "shared", shared));
 	}
 
 	private String sharedOn() {

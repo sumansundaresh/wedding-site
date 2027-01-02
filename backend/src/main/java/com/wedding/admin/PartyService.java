@@ -117,20 +117,22 @@ public class PartyService {
 		}
 	}
 
-	/** Records that the party was sent its link today, or undoes that. */
-	public void setLinkShared(long id, boolean shared) {
+	/**
+	 * Records that the party was sent this link today, or undoes that. The link must still be the
+	 * current one, because another admin may have replaced it in the meantime.
+	 */
+	public void setLinkShared(long id, String linkCode, boolean shared) {
 		// Ticking it again keeps the first date.
 		int found = db.sql("""
 				UPDATE party SET link_shared_on = CASE WHEN :shared THEN coalesce(link_shared_on, :today) END
-				WHERE id = :id
+				WHERE id = :id AND link_code = :code
 				""")
 			.param("shared", shared)
 			.param("today", LocalDate.now(wedding.timeZone()))
 			.param("id", id)
+			.param("code", linkCode)
 			.update();
-		if (found == 0) {
-			throw notFound();
-		}
+		require(found == 1, "This link has been replaced. Please refresh the page and send the new one.");
 	}
 
 	/** Removing a guest can leave an empty seat, so close any gaps before lowering the limit. */

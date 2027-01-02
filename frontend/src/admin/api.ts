@@ -28,7 +28,7 @@ export const logOut = () => fetch('/auth/logout', { method: 'POST' })
 export const loadParties = () =>
   graphql<{ parties: Party[]; events: WeddingEvent[] }>(`{
     parties { id name inviteeName email seatLimit linkCode linkSharedOn note invitation { ${INVITATION_FIELDS} } }
-    events { id name date location }
+    events { id name date location dressCode }
   }`)
 
 export const addParty = (input: PartyInput) =>
@@ -48,10 +48,13 @@ export const deleteParty = (id: string) => graphql('mutation ($id: ID!) { delete
 export const replaceLink = (partyId: string) =>
   graphql('mutation ($partyId: ID!) { replaceLink(partyId: $partyId) { id } }', { partyId })
 
-export const setLinkShared = (partyId: string, shared: boolean) =>
+/** Sends the link the admin saw, so the API can refuse if it has since been replaced. */
+export const setLinkShared = ({ id, linkCode }: Party, shared: boolean) =>
   graphql(
-    'mutation ($partyId: ID!, $shared: Boolean!) { setLinkShared(partyId: $partyId, shared: $shared) { id } }',
-    { partyId, shared },
+    `mutation ($id: ID!, $linkCode: String!, $shared: Boolean!) {
+      setLinkShared(partyId: $id, linkCode: $linkCode, shared: $shared) { id }
+    }`,
+    { id, linkCode, shared },
   )
 
 export const submitRsvpForParty = (partyId: string, input: Reply) =>

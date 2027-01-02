@@ -26,8 +26,8 @@ type Mutation {
   deleteParty(id: ID!): Boolean!
   "Admins only. Gives a party a new private link and stops the old one working."
   replaceLink(partyId: ID!): Party!
-  "Admins only. Marks whether a party has been sent its link."
-  setLinkShared(partyId: ID!, shared: Boolean!): Party!
+  "Admins only. Marks whether a party has been sent this link. Refused if the link has since been replaced."
+  setLinkShared(partyId: ID!, linkCode: String!, shared: Boolean!): Party!
   "Admins only. Saves a reply for a party, even after the deadline."
   submitRsvpForParty(partyId: ID!, input: RsvpInput!): Party!
 }

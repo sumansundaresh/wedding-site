@@ -2,20 +2,20 @@ import { useState } from 'react'
 import { formatShortDate } from '../dates'
 import type { Party } from './api'
 
-export type SetShared = (partyId: string, shared: boolean) => Promise<void>
+export type SetShared = (party: Party, shared: boolean) => Promise<void>
 
 /** Ticked by an admin once the link has been sent, because copying a link doesn't mean it was. */
 export default function LinkShared({ party, onChange }: { party: Party; onChange: SetShared }) {
   const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState('')
 
   async function change(shared: boolean) {
     setSaving(true)
-    setFailed(false)
+    setError('')
     try {
-      await onChange(party.id, shared)
-    } catch {
-      setFailed(true)
+      await onChange(party, shared)
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Not saved. Please try again.')
     } finally {
       setSaving(false)
     }
@@ -31,7 +31,7 @@ export default function LinkShared({ party, onChange }: { party: Party; onChange
         onChange={(e) => change(e.target.checked)}
       />
       {party.linkSharedOn ? `Shared ${formatShortDate(party.linkSharedOn)}` : 'Shared'}
-      {failed && <span role="alert">Not saved</span>}
+      {error && <span role="alert">{error}</span>}
     </label>
   )
 }

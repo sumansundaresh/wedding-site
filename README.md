@@ -45,7 +45,7 @@ None of these are final, so keep them easy to change in one place.
 - Each party gets one permanent private link as soon as it is added. Admins can copy it at any time, and it only changes if an admin replaces it. There are no guest passwords.
 - Admins tick "Shared" once they have sent a party its link, and the date is saved. Replacing a link clears it.
 - The site sends no emails. We send each party its link ourselves.
-- A browser remembers the last invitation opened in it, so the RSVP buttons on the other pages work.
+- The RSVP buttons on the other pages work after a guest opens their link, until they close the tab. Nothing is remembered after that, in case the computer is shared.
 - A party sees only its own invitation and can't go over its seat limit, so nobody can add surprise plus-ones.
 - Admins can enter or correct an RSVP for any party, for guests who reply by phone or have no email.
 

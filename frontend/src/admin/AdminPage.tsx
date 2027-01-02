@@ -49,8 +49,8 @@ export default function AdminPage() {
     })()
   }, [load])
 
-  async function changeShared(partyId: string, shared: boolean) {
-    await setLinkShared(partyId, shared)
+  async function changeShared(party: Party, shared: boolean) {
+    await setLinkShared(party, shared)
     await load()
   }
 
