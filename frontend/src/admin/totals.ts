@@ -32,6 +32,22 @@ export function eventTotals(event: WeddingEvent, parties: Party[]) {
   }
 }
 
+/**
+ * Where every offered seat stands. Someone coming to either event has accepted their seat. The rest
+ * of a party's seats count as declined once it replies, so these always add up to "offered".
+ */
+export function seatTotals(parties: Party[]) {
+  let offered = 0
+  let accepted = 0
+  let waiting = 0
+  for (const { seatLimit, invitation } of parties) {
+    offered += seatLimit
+    if (invitation.reply) accepted += invitation.reply.guests.filter((guest) => guest.eventIds.length > 0).length
+    else waiting += seatLimit
+  }
+  return { offered, accepted, declined: offered - accepted - waiting, waiting }
+}
+
 function csvCell(value: string) {
   // Guests type these values. A leading quote stops a spreadsheet running one as a formula.
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value

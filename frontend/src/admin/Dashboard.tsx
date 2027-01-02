@@ -2,6 +2,7 @@ import { formatDate } from '../dates'
 import type { WeddingEvent } from '../rsvp/api'
 import type { Party } from './api'
 import CopyLink from './CopyLink'
+import SeatSummary from './SeatSummary'
 import { catererCsv, eventTotals } from './totals'
 
 type Props = { parties: Party[]; events: WeddingEvent[]; onOpen: (partyId: string) => void }
@@ -21,10 +22,7 @@ export default function Dashboard({ parties, events, onOpen }: Props) {
 
   return (
     <>
-      <p>
-        {parties.length - waiting.length} of {parties.length} parties have replied. Seats offered:{' '}
-        {parties.reduce((sum, party) => sum + party.seatLimit, 0)}.
-      </p>
+      <SeatSummary parties={parties} />
       <div className="columns">
         {events.map((event) => {
           const totals = eventTotals(event, parties)

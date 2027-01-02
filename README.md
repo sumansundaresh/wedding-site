@@ -66,6 +66,7 @@ None of these are final, so keep them easy to change in one place.
 - Headcount for each event
 - Meal and dietary totals, and who has each need
 - Shuttle seats for each event and hotel, counting only the people attending that event
+- Seats accepted, declined and waiting, out of all the seats offered. Unused seats in a party that has replied count as declined.
 - Who hasn't replied
 - An export for the caterer
 

@@ -393,3 +393,54 @@ td.seats {
 .summary dd {
   overflow-wrap: anywhere;
 }
+
+/* Dashboard seat summary */
+.seats-summary {
+  margin-bottom: 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.seats-summary .bar {
+  display: flex;
+  height: 1rem;
+  margin: 0.6rem 0;
+  overflow: hidden;
+  border-radius: 0.3rem;
+  background: #ddd4c5;
+}
+
+.seats-summary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats-summary li::before {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  border-radius: 0.15rem;
+  background: var(--seat-color);
+  content: '';
+}
+
+.seats-summary .bar span {
+  background: var(--seat-color);
+}
+
+.seats-summary .accepted {
+  --seat-color: #4f7a4a;
+}
+
+.seats-summary .declined {
+  --seat-color: #7a3b2e;
+}
+
+.seats-summary .waiting {
+  --seat-color: #ddd4c5;
+}
