@@ -17,6 +17,7 @@ export default function RsvpPage() {
   const [loading, setLoading] = useState(findCode() !== '')
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
+  const [justSent, setJustSent] = useState(false)
 
   const open = useCallback(async (code: string) => {
     setLoading(true)
@@ -26,6 +27,7 @@ export default function RsvpPage() {
       if (invitation) {
         saveCode(code)
         setOpened({ code, invitation, events })
+        setJustSent(false)
         setEditing(invitation.canReply && !invitation.reply)
       } else {
         forgetCode()
@@ -96,6 +98,7 @@ export default function RsvpPage() {
               const saved = await submitRsvp(code, reply)
               setOpened({ ...opened, invitation: saved })
               setEditing(false)
+              setJustSent(true)
               window.scrollTo(0, 0)
             }}
             onCancel={invitation.reply ? () => setEditing(false) : undefined}
@@ -103,17 +106,20 @@ export default function RsvpPage() {
         </>
       ) : (
         <>
-          {!invitation.reply && <p>No reply has been received.</p>}
-          {invitation.reply && !attending && <p role="status">Thank you for replying. You'll be missed!</p>}
-          {invitation.reply && attending && (
+          {justSent && (
+            <p role="status">{attending ? 'Thank you! Your reply has been saved.' : "Thank you for replying. You'll be missed!"}</p>
+          )}
+          {invitation.reply ? (
             <>
-              <p role="status">Thank you! Your reply has been received.</p>
+              <h2>Your reply</h2>
               <ReplySummary reply={invitation.reply} hotels={invitation.hotels} events={events} />
             </>
+          ) : (
+            <p>No reply has been received.</p>
           )}
           {invitation.canReply ? (
             <>
-              <p>This reply can be changed until {deadline}.</p>
+              <p>It can be changed until {deadline}.</p>
               <button type="button" onClick={() => setEditing(true)}>
                 Change reply
               </button>

@@ -366,3 +366,30 @@ td.seats {
     scroll-behavior: smooth;
   }
 }
+
+/* RSVP summary */
+.summary {
+  margin: 1rem 0 1.5rem;
+  border-top: 1px solid #e6dfd3;
+}
+
+.summary > div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #e6dfd3;
+}
+
+.summary dt {
+  margin: 0;
+}
+
+.summary small,
+.summary span {
+  display: block;
+}
+
+.summary dd {
+  overflow-wrap: anywhere;
+}

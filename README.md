@@ -58,7 +58,7 @@ None of these are final, so keep them easy to change in one place.
 - Kids' meals are accounted for.
 - Parties staying at one of the two suggested hotels say yes or no to a shuttle for each event someone is attending. Other parties see a note that the shuttle only runs from those hotels. Parties attending neither event aren't asked about hotels or shuttles.
 - The deadline is **April 15, 2027**. Parties can edit their reply until then.
-- The page confirms when a reply is saved. The dashboard lists who hasn't replied, with their links, so we can follow up ourselves.
+- The page confirms when a reply is saved. Guests who come back see a short summary of their reply, with a button to change it. The dashboard lists who hasn't replied, with their links, so we can follow up ourselves.
 
 ### Private dashboard
 
