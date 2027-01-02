@@ -38,6 +38,7 @@ test('a failed switch never leaves the previous party on screen', async () => {
 
     assert.equal(page.state.opened, undefined)
     assert.ok(page.state.error)
+    assert.equal(page.saved, '')
   }
 })
 
