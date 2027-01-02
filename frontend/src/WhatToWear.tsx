@@ -12,7 +12,7 @@ const OUTFITS: Record<string, { sketch: string; alt: string; colors: string[] }>
   },
   ceremony: {
     sketch: ceremony,
-    alt: 'Sketch of a purple sari with a gold border, and a gold kurta with cream trousers',
+    alt: 'Sketch of a pink sari with a gold border, and a gold kurta with cream trousers',
     colors: ['#ee8f86', '#f0c98a', '#a9d3b5', '#a9cbe6'],
   },
 }

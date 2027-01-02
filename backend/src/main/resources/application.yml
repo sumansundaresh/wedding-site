@@ -43,8 +43,7 @@ wedding:
       location: Foster City, CA
       food: Buffet style
       dress-code: >-
-        Suman and Paul will be in darker jewel tones, but wear whatever you like, shoes included.
-        Be colorful, be merry, be free!
+        Suman and Paul will be in darker jewel tones. You are free to wear whatever you like!
     - id: ceremony
       name: Main ceremony
       date: 2027-05-23
@@ -52,8 +51,8 @@ wedding:
       location: San Ramon, CA
       food: Set lunch menu served on a banana leaf
       dress-code: >-
-        High necklines, with shoulders and knees covered. Light or bright colors, no white or black.
-        Sandals or block heels for the grass.
+        Modest dress with shoulders and knees covered. Light or bright colors, no white or black.
+        Grass-friendly shoes recommended.
 
 ---
 # Only for "./gradlew bootRun" on your own computer. The deployed app gets its
