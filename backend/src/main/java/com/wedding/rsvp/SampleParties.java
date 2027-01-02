@@ -19,21 +19,24 @@ class SampleParties implements ApplicationRunner {
 
 	@Override
 	public void run(ApplicationArguments args) {
-		add("The Sample Family", "Asha Sample", 4, "sample-family");
-		add("Sam Solo", "Sam Solo", 1, "sample-solo");
+		add("The Sample Family", "Asha Sample", 4, "sample-family-link");
+		add("Sam Solo", "Sam Solo", 1, "sample-solo-link");
 	}
 
-	private void add(String name, String invitee, int seats, String password) {
-		db.sql("""
-				INSERT INTO party (name, invitee_name, seat_limit, link_token_hash, password_hash) VALUES (?, ?, ?, ?, ?)
-				ON CONFLICT (password_hash) DO UPDATE SET invitee_name = EXCLUDED.invitee_name
-				""")
+	private void add(String name, String invitee, int seats, String linkCode) {
+		// Gives a sample party from an earlier run its usual link back, instead of adding it twice.
+		int found = db.sql("UPDATE party SET link_code = ? WHERE id = (SELECT min(id) FROM party WHERE name = ?)")
+			.param(linkCode)
 			.param(name)
-			.param(invitee)
-			.param(seats)
-			.param(AccessCodes.hash(password + "-link"))
-			.param(AccessCodes.hash(password))
 			.update();
+		if (found == 0) {
+			db.sql("INSERT INTO party (name, invitee_name, seat_limit, link_code) VALUES (?, ?, ?, ?)")
+				.param(name)
+				.param(invitee)
+				.param(seats)
+				.param(linkCode)
+				.update();
+		}
 	}
 
 }

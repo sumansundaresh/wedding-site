@@ -5,7 +5,7 @@ type Query {
   "The last day to reply, as an ISO date."
   rsvpDeadline: String!
 
-  "One party's invitation. The code is from their private link or their password. Empty if the code is wrong."
+  "One party's invitation. The code is from their private link. Empty if the code is wrong."
   invitation(code: String!): Invitation
 
   "Admins only. Every party, with its reply."
@@ -24,8 +24,8 @@ type Mutation {
   updateParty(id: ID!, input: PartyInput!): Party!
   "Admins only. Also deletes the party's reply."
   deleteParty(id: ID!): Boolean!
-  "Admins only. Makes a new private link and password, and stops any earlier ones working."
-  createAccess(partyId: ID!): AccessDetails!
+  "Admins only. Gives a party a new private link and stops the old one working."
+  replaceLink(partyId: ID!): Party!
   "Admins only. Saves a reply for a party, even after the deadline."
   submitRsvpForParty(partyId: ID!, input: RsvpInput!): Party!
 }
@@ -36,17 +36,11 @@ type Party {
   inviteeName: String!
   email: String
   seatLimit: Int!
-  "Whether a private link and password have been created."
-  hasAccess: Boolean!
+  "The secret part of the party's private link. It stays the same unless an admin replaces it."
+  linkCode: String!
   "Private. Never shown to guests."
   note: String
   invitation: Invitation!
-}
-
-"Shown once. Only scrambled versions are stored, so these can be replaced but not looked up."
-type AccessDetails {
-  linkCode: String!
-  password: String!
 }
 
 input PartyInput {

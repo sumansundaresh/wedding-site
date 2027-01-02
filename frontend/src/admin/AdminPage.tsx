@@ -4,6 +4,7 @@ import { ApiError } from '../graphql'
 import type { WeddingEvent } from '../rsvp/api'
 import { addParty, loadParties, logIn, logOut } from './api'
 import type { Party } from './api'
+import CopyLink from './CopyLink'
 import Dashboard from './Dashboard'
 import ImportPage from './ImportPage'
 import PartyDetails from './PartyDetails'
@@ -165,7 +166,9 @@ export default function AdminPage() {
                     <td>{party.inviteeName}</td>
                     <td>{party.seatLimit}</td>
                     <td>{replyStatus(party)}</td>
-                    <td>{party.hasAccess ? 'Created' : 'Not created'}</td>
+                    <td>
+                      <CopyLink linkCode={party.linkCode} partyName={party.name} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

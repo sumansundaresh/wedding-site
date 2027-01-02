@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
 import { formatDate } from '../dates'
 import { openInvitation, submitRsvp } from './api'
 import type { Invitation, WeddingEvent } from './api'
 import ReplySummary from './ReplySummary'
 import RsvpForm from './RsvpForm'
+import { forgetCode, saveCode, savedCode } from './savedLink'
 
 type Opened = { code: string; invitation: Invitation; events: WeddingEvent[] }
 
 // A private link looks like /rsvp#CODE. Browsers never send the part after "#"
 // to a server, which keeps the code out of server logs.
-const codeFromLink = () => window.location.hash.slice(1)
+const findCode = () => window.location.hash.slice(1) || savedCode()
 
 export default function RsvpPage() {
   const [opened, setOpened] = useState<Opened>()
-  const [loading, setLoading] = useState(codeFromLink() !== '')
+  const [loading, setLoading] = useState(findCode() !== '')
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(false)
 
@@ -24,11 +24,13 @@ export default function RsvpPage() {
     try {
       const { invitation, events } = await openInvitation(code)
       if (invitation) {
+        saveCode(code)
         setOpened({ code, invitation, events })
         setEditing(invitation.canReply && !invitation.reply)
       } else {
+        forgetCode()
         setOpened(undefined)
-        setError("That invitation wasn't found. Please check the password in the invitation email.")
+        setError("That invitation wasn't found. Please check the link, or ask the hosts to send it again.")
       }
     } catch {
       setError("The invitation couldn't be opened. Please try again.")
@@ -39,17 +41,13 @@ export default function RsvpPage() {
 
   useEffect(() => {
     const openLink = () => {
-      if (codeFromLink()) open(codeFromLink())
+      const code = findCode()
+      if (code) open(code)
     }
     openLink()
     window.addEventListener('hashchange', openLink)
     return () => window.removeEventListener('hashchange', openLink)
   }, [open])
-
-  function submitPassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    open(String(new FormData(event.currentTarget).get('password')))
-  }
 
   if (loading) {
     return (
@@ -63,15 +61,14 @@ export default function RsvpPage() {
     return (
       <main>
         <h1>RSVP</h1>
-        <p>Use the private link in the invitation email, or enter the password from it.</p>
-        <form onSubmit={submitPassword}>
-          <label className="field">
-            Password
-            <input name="password" required autoComplete="off" autoCapitalize="characters" />
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <button type="submit">Open invitation</button>
-        </form>
+        {error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          <p>To reply, open the private link sent with the invitation. Each party has its own.</p>
+        )}
+        <p>
+          <a href="/">Back to the wedding site</a>
+        </p>
       </main>
     )
   }

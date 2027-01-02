@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 class AdminApiTest {
 
 	private static final String PARTY = """
-			{ id name inviteeName email seatLimit hasAccess note
+			{ id name inviteeName email seatLimit linkCode note
 			  invitation { reply { hotelId shuttleEventIds guests { id name eventIds } } } }
 			""";
 
@@ -41,7 +41,6 @@ class AdminApiTest {
 		var added = parties();
 		assertThat(added.<String>read("$[0].name")).isEqualTo("Patel family");
 		assertThat(added.<String>read("$[0].email")).isEqualTo("asha@example.com");
-		assertThat(added.<Boolean>read("$[0].hasAccess")).isFalse();
 		assertThat(added.<Object>read("$[0].invitation.reply")).isNull();
 
 		succeed(update(id, party("The Patels", "Asha Patel", " ", 5)));
@@ -71,7 +70,9 @@ class AdminApiTest {
 		assertThat(result.<Map<String, Object>>getData()).containsEntry("importParties", 2);
 		assertThat(parties().<List<String>>read("$[*].name")).containsExactly("Asha & Ravi", "Jin");
 		assertThat(parties().<String>read("$[0].note")).isEqualTo("Sheet: Asha (climbing)+Ravi");
-		assertThat(parties().<List<Boolean>>read("$[*].hasAccess")).containsExactly(false, false);
+		assertThat(parties().<List<String>>read("$[*].linkCode")).doesNotHaveDuplicates()
+			.allMatch(code -> code.matches("[0-9a-f]{32}"))
+			.allMatch(this::opens);
 	}
 
 	@Test
@@ -85,18 +86,26 @@ class AdminApiTest {
 	}
 
 	@Test
-	void newAccessOpensTheInvitationAndReplacesTheOldAccess() {
+	void aLinkStaysTheSameWhenThePartyChanges() {
 		String id = addParty(4);
-		var first = createAccess(id);
-		assertThat(opens(first.read("$.linkCode"))).isTrue();
-		assertThat(opens(first.read("$.password"))).isTrue();
+		String link = linkCode();
+		assertThat(opens(link)).isTrue();
 
-		var second = createAccess(id);
+		succeed(update(id, party("The Patels", "Asha Patel", null, 5)));
+		succeed(reply(id, guest("Asha", "ceremony")));
 
-		assertThat(opens(first.read("$.linkCode"))).isFalse();
-		assertThat(opens(first.read("$.password"))).isFalse();
-		assertThat(opens(second.read("$.password"))).isTrue();
-		assertThat(second.<String>read("$.password")).matches("[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}");
+		assertThat(linkCode()).isEqualTo(link);
+	}
+
+	@Test
+	void replacingALinkStopsTheOldOneWorking() {
+		String id = addParty(4);
+		String old = linkCode();
+
+		succeed(run("mutation($id: ID!) { replaceLink(partyId: $id) { linkCode } }", Map.of("id", id)));
+
+		assertThat(opens(old)).isFalse();
+		assertThat(opens(linkCode())).isTrue();
 	}
 
 	@Test
@@ -184,10 +193,8 @@ class AdminApiTest {
 				+ " }", Map.of("id", id, "input", Map.of("guests", List.of(guests), "shuttleEventIds", List.of())));
 	}
 
-	private DocumentContext createAccess(String id) {
-		var result = run("mutation($id: ID!) { createAccess(partyId: $id) { linkCode password } }", Map.of("id", id));
-		succeed(result);
-		return JsonPath.parse(result.<Map<String, Object>>getData().get("createAccess"));
+	private String linkCode() {
+		return parties().read("$[0].linkCode");
 	}
 
 	private boolean opens(String code) {

@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.netflix.graphql.dgs.exceptions.DgsBadRequestException;
-import com.wedding.rsvp.AccessCodes;
 import com.wedding.rsvp.Invitation;
 import com.wedding.rsvp.RsvpService;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,11 +37,11 @@ public class PartyService {
 	public List<AdminParty> findAll() {
 		Map<Long, Invitation> invitations = rsvps.findAllInvitations();
 		return db.sql("""
-				SELECT id, name, invitee_name, email, seat_limit, admin_note, link_token_hash IS NOT NULL AS has_access
+				SELECT id, name, invitee_name, email, seat_limit, admin_note, link_code
 				FROM party ORDER BY lower(name), id
 				""")
 			.query((row, n) -> new AdminParty(row.getLong("id"), row.getString("name"), row.getString("invitee_name"),
-					row.getString("email"), row.getInt("seat_limit"), row.getBoolean("has_access"),
+					row.getString("email"), row.getInt("seat_limit"), row.getString("link_code"),
 					row.getString("admin_note"), invitations.get(row.getLong("id"))))
 			.list();
 	}
@@ -104,17 +103,12 @@ public class PartyService {
 		return db.sql("DELETE FROM party WHERE id = ?").param(id).update() == 1;
 	}
 
-	public AccessDetails createAccess(long id) {
-		AccessDetails access = new AccessDetails(AccessCodes.newLinkCode(), AccessCodes.newPassword());
-		int updated = db.sql("UPDATE party SET link_token_hash = ?, password_hash = ? WHERE id = ?")
-			.param(AccessCodes.hash(access.linkCode()))
-			.param(AccessCodes.hash(access.password()))
-			.param(id)
-			.update();
-		if (updated == 0) {
+	/** Links never change by themselves. This is for one that was shared with the wrong person. */
+	public void replaceLink(long id) {
+		// DEFAULT makes the database create a new random code, as it does for a new party.
+		if (db.sql("UPDATE party SET link_code = DEFAULT WHERE id = ?").param(id).update() == 0) {
 			throw notFound();
 		}
-		return access;
 	}
 
 	/** Removing a guest can leave an empty seat, so close any gaps before lowering the limit. */

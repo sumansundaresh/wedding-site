@@ -51,8 +51,9 @@ public class AdminDataFetcher {
 	}
 
 	@DgsMutation
-	public AccessDetails createAccess(@InputArgument Long partyId) {
-		return parties.createAccess(partyId);
+	public AdminParty replaceLink(@InputArgument Long partyId) {
+		parties.replaceLink(partyId);
+		return parties.find(partyId);
 	}
 
 	@DgsMutation

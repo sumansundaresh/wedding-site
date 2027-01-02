@@ -1,6 +1,7 @@
 import { formatDate } from '../dates'
 import type { WeddingEvent } from '../rsvp/api'
 import type { Party } from './api'
+import CopyLink from './CopyLink'
 import { catererCsv, eventTotals } from './totals'
 
 type Props = { parties: Party[]; events: WeddingEvent[]; onOpen: (partyId: string) => void }
@@ -74,7 +75,7 @@ export default function Dashboard({ parties, events, onOpen }: Props) {
             <button type="button" className="link" onClick={() => onOpen(party.id)}>
               {party.name}
             </button>{' '}
-            {party.email ?? 'no email'}
+            <CopyLink linkCode={party.linkCode} partyName={party.name} />
           </li>
         ))}
       </ul>
