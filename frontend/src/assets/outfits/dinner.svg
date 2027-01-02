@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 360">
+<defs>
+<g id="a1"><path d="M70 60Q80 72 90 60L103 66Q98 96 94 128Q108 180 113 236Q80 246 47 236Q52 180 66 128Q62 96 57 66Z"/><path d="M57 66Q44 92 42 122L49 168L57 166L54 124L64 96Z"/><path d="M103 66Q118 92 121 120L100 142L95 135L109 117L97 96Z"/></g>
+<g id="a2"><path d="M56 239Q50 290 60 342L72 342Q78 290 79 243Z"/><path d="M104 239Q110 290 101 342L89 342Q82 290 81 243Z"/></g>
+<g id="a3"><path d="M64 62Q80 92 97 62L104 67Q82 112 57 68Z"/><path d="M57 67Q36 130 26 222L44 228Q50 140 64 76Z"/></g>
+<path id="a4" d="M68 36Q64 14 81 14Q98 15 93 38Q101 62 97 84Q90 70 91 46Q88 26 77 25Q70 28 68 36Z"/>
+<path id="a5" d="M69 32Q69 50 80 53Q91 50 91 30M76 52L75 62M85 52L86 62M50 168Q48 180 53 184Q58 178 56 167M62 342L56 352L71 352L71 342M90 342L91 352L106 352L99 342"/>
+<path id="a6" d="M53 222Q80 231 108 222M51 229Q80 238 110 229M77 90V122H83V90M68 134Q60 180 58 228M92 134Q100 180 103 228M33 205L46 209M31 213L45 217M62 262Q66 300 65 336M98 262Q95 300 96 336M43 156L53 154"/>
+<g id="b1"><path d="M68 58L74 54Q82 62 90 54L97 58L112 66Q110 110 106 150Q110 200 112 240Q82 248 52 240Q54 200 58 150Q54 110 52 66Z"/><path d="M52 66Q38 84 37 124L39 176L50 176L49 126L56 100Z"/><path d="M112 66Q126 84 127 124L124 176L114 176L115 126L108 100Z"/></g>
+<g id="b2"><path d="M58 243Q52 290 60 340L76 340Q81 290 81 246Z"/><path d="M106 243Q112 290 104 340L89 340Q83 290 83 246Z"/></g>
+<path id="b4" d="M69 30Q66 12 82 11Q99 12 95 31Q92 21 84 21Q74 20 69 30Z"/>
+<path id="b5" d="M70 28Q69 46 82 50Q95 46 94 28M76 48L75 56M88 48L89 56M40 176Q37 190 44 192Q50 188 49 176M115 176Q115 190 120 192Q127 188 123 176M62 340L54 351L75 351L75 340M90 340L90 351L111 351L103 340"/>
+<path id="b6" d="M82 62V130M78 62V130H86M82 74H82.5M82 88H82.5M82 102H82.5M82 116H82.5M74 54Q72 60 78 64M90 54Q92 60 86 64M62 150Q58 196 57 238M102 150Q107 196 107 238M82 180V242M39 166H50M114 166H125M66 262Q70 300 68 334M98 262Q95 300 97 334"/>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g fill="#0f5f4d" opacity=".9" transform="translate(2.5 2)"><use href="#a1"/><use href="#a2" fill="#0a4438"/></g><use href="#a3" fill="#4f9c88" transform="translate(3 2)"/><use href="#a4" fill="#3a3030"/>
+<g fill="none" stroke="#2b2328" stroke-width="1.3"><use href="#a1"/><use href="#a2"/><use href="#a3"/><use href="#a4"/><use href="#a5"/><use href="#a1" opacity=".35" transform="translate(-1.5 1)"/></g><use href="#a6" fill="none" stroke="#d9b45a" stroke-width="1.1"/>
+<g transform="translate(128 0)"><g fill="#1f3a78" opacity=".9" transform="translate(2.5 2)"><use href="#b1"/><use href="#b2" fill="#14285a"/></g><use href="#b4" fill="#3a3030"/><g fill="none" stroke="#2b2328" stroke-width="1.3"><use href="#b1"/><use href="#b2"/><use href="#b4"/><use href="#b5"/><use href="#b1" opacity=".35" transform="translate(-1.5 1)"/></g><use href="#b6" fill="none" stroke="#a9bfe8" stroke-width="1.1"/></g></g>
+</svg>

@@ -42,12 +42,19 @@ wedding:
       time: 4–9pm
       location: Foster City, CA
       food: Buffet style
+      dress-code: >-
+        Suman and Paul will be in darker jewel tones. Wear whatever you like.
+        Be colorful, be merry, be free!
     - id: ceremony
       name: Main ceremony
       date: 2027-05-23
-      # Add a "time" and a "dress-code" here once they are confirmed.
+      # Add a "time" here once it is confirmed.
       location: San Ramon, CA
       food: Set lunch menu served on a banana leaf
+      dress-code: >-
+        This is a traditional South Indian ceremony, so please choose modest cuts with higher necklines
+        that cover shoulders and knees. Light and bright colors are perfect. Please skip white and black.
+        The ceremony is on grass, so sandals or block heels work better than pointy heels.
 
 ---
 # Only for "./gradlew bootRun" on your own computer. The deployed app gets its

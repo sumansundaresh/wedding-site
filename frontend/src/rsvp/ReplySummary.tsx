@@ -16,9 +16,6 @@ export default function ReplySummary({ reply, invitation, events }: Props) {
   const oneSeat = invitation.seatLimit === 1
   const coming = reply.guests.filter((guest) => guest.eventIds.length > 0)
   const withNeeds = coming.filter(dietaryNeeds)
-  const dressCodes = events.filter(
-    (event) => event.dressCode && coming.some((guest) => guest.eventIds.includes(event.id)),
-  )
   const hotel = invitation.hotels.find((option) => option.id === reply.hotelId)
 
   return (
@@ -61,16 +58,6 @@ export default function ReplySummary({ reply, invitation, events }: Props) {
             <dt>Staying</dt>
             <dd>{hotel?.name ?? 'Somewhere else'}</dd>
           </div>
-          {dressCodes.length > 0 && (
-            <div>
-              <dt>Dress code</dt>
-              {dressCodes.map((event) => (
-                <dd key={event.id}>
-                  {event.name}: {event.dressCode}
-                </dd>
-              ))}
-            </div>
-          )}
         </dl>
       )}
     </div>
