@@ -27,4 +27,9 @@ public class EventDataFetcher {
 		return wedding.rsvpDeadline();
 	}
 
+	@DgsQuery
+	public String venmo() {
+		return wedding.venmo();
+	}
+
 }

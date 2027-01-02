@@ -1,6 +1,7 @@
 import { formatDate } from '../dates'
 import type { WeddingEvent } from '../rsvp/api'
 import type { Party } from './api'
+import CatSitters from './CatSitters'
 import CopyLink from './CopyLink'
 import LinkShared from './LinkShared'
 import type { SetShared } from './LinkShared'
@@ -68,6 +69,7 @@ export default function Dashboard({ parties, events, onOpen, onSetShared }: Prop
       <button type="button" onClick={downloadCsv}>
         Download caterer list
       </button>
+      <CatSitters parties={parties} onOpen={onOpen} />
       <details className="waiting-list">
         <summary>
           <h2>Waiting for a reply ({waiting.length})</h2>

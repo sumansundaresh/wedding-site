@@ -40,6 +40,13 @@ services:
       - key: WEDDING_ADMIN_PASSWORD
         scope: RUN_TIME
         type: SECRET
+      # For the Registry page. Set these in DigitalOcean too. Each stays hidden on the site until it is set.
+      - key: WEDDING_VENMO
+        scope: RUN_TIME
+        type: SECRET
+      - key: WEDDING_ZELLE
+        scope: RUN_TIME
+        type: SECRET
 
 databases:
   - name: wedding-db

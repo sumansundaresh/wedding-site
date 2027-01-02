@@ -93,7 +93,12 @@ function InvitationPage({ code, events, invitation: loaded }: Opened) {
         <>
           {justSent && <p role="status">Your reply has been saved. Thank you!</p>}
           {invitation.reply ? (
-            <ReplySummary reply={invitation.reply} invitation={invitation} events={events} />
+            <>
+              <ReplySummary reply={invitation.reply} invitation={invitation} events={events} />
+              <p>
+                Thinking of a gift? See the <a href="/registry">registry</a>.
+              </p>
+            </>
           ) : (
             <p>No reply has been received.</p>
           )}

@@ -38,7 +38,8 @@ public class SecurityConfig {
 			.csrf(csrf -> csrf.disable())
 			.authorizeHttpRequests(requests -> {
 				requests.requestMatchers("/graphql", "/actuator/health", "/error").permitAll();
-				requests.requestMatchers(HttpMethod.GET, "/", "/index.html", "/admin", "/rsvp", "/favicon.svg", "/assets/**").permitAll();
+				requests.requestMatchers(HttpMethod.GET, "/", "/index.html", "/admin", "/registry", "/rsvp", "/favicon.svg",
+						"/assets/**").permitAll();
 				// GraphiQL is only switched on for "./gradlew bootRun" on your own computer.
 				if (graphiqlEnabled) {
 					requests.requestMatchers("/graphiql", "/graphiql/**").permitAll();

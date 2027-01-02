@@ -28,6 +28,8 @@ server:
 # Wedding details live here so they are easy to change in one place.
 # Don't change an "id" once guests have replied, because replies refer to it.
 wedding:
+  # The live site's Venmo and Zelle details are set in DigitalOcean, as WEDDING_VENMO and
+  # WEDDING_ZELLE. Never put them here, because this file is public.
   rsvp-deadline: 2027-04-15
   time-zone: America/Los_Angeles
   hotels:
@@ -71,3 +73,6 @@ server:
         secure: false
 wedding:
   admin-password: local-admin-only
+  # Made up, to try the Registry page.
+  venmo: sample-venmo
+  zelle: sample@example.com
