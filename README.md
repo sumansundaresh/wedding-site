@@ -91,6 +91,7 @@ None of these are final, so keep them easy to change in one place.
 ## Information still needed
 
 - Welcome dinner venue name, and both addresses
+- Dress code. Nothing shows on the site until it is added to `application.yml`. Then it appears on Home, and as a reminder to guests who are coming.
 - Main ceremony time. The site says "Time to be confirmed" until it is added to `application.yml`.
 - Final guest count
 - Confirmed hotels, group rates, booking links and cutoff dates

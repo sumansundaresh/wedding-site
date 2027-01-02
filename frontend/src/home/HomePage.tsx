@@ -10,11 +10,12 @@ type Event = {
   date: string
   time: string | null
   location: string
+  dressCode: string | null
 }
 
 type Schedule = { events: Event[]; rsvpDeadline: string }
 
-const SCHEDULE_QUERY = `{ events { id name date time location } rsvpDeadline }`
+const SCHEDULE_QUERY = `{ events { id name date time location dressCode } rsvpDeadline }`
 
 export default function HomePage() {
   const [schedule, setSchedule] = useState<Schedule>()
@@ -59,6 +60,7 @@ export default function HomePage() {
               <p>{formatShortDate(event.date)}</p>
               <p>{event.time ?? 'Time to be confirmed'}</p>
               <p>{event.location}</p>
+              {event.dressCode && <p>Dress code: {event.dressCode}</p>}
             </section>
           ))}
         </div>

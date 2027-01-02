@@ -47,6 +47,9 @@ export default function RsvpForm({ invitation, events, onSubmit, onCancel }: Pro
   const shownGuests = coming ? guests : guests.slice(0, 1)
   const attendedEvents = events.filter((event) => guests.some((guest) => guest.eventIds.includes(event.id)))
 
+  // Nothing to send until they decline, or choose an event.
+  const ready = coming === false || (coming === true && attendedEvents.length > 0)
+
   const hotelNames = new Intl.ListFormat('en-US').format(hotels.map((hotel) => hotel.name))
 
   function update(key: number, changes: Partial<Guest>) {
@@ -58,11 +61,7 @@ export default function RsvpForm({ invitation, events, onSubmit, onCancel }: Pro
     event.preventDefault()
     const undecided = coming && guests.find((guest) => guest.eventIds.length === 0)
     if (undecided) {
-      setError(
-        guests.length === 1
-          ? 'Please choose at least one event.'
-          : `Please choose at least one event for ${undecided.name}, or remove them if they can't come.`,
-      )
+      setError(`Please choose at least one event for ${undecided.name}, or remove them if they can't come.`)
       return
     }
     setSaving(true)
@@ -217,8 +216,9 @@ export default function RsvpForm({ invitation, events, onSubmit, onCancel }: Pro
       )}
 
       {error && <p role="alert">{error}</p>}
+      {coming && !ready && <p id="send-hint">Choose at least one event to send the reply.</p>}
       <div className="actions">
-        <button type="submit" disabled={saving}>
+        <button type="submit" disabled={saving || !ready} aria-describedby={coming && !ready ? 'send-hint' : undefined}>
           {saving ? 'Sending…' : 'Send reply'}
         </button>
         {onCancel && (

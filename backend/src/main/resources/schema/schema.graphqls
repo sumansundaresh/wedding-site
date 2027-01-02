@@ -60,6 +60,8 @@ type Event {
   time: String
   location: String!
   food: String!
+  "Shown on Home, and to guests who are coming. Empty until it is confirmed."
+  dressCode: String
 }
 
 type Hotel {
