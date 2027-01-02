@@ -57,6 +57,12 @@ public class AdminDataFetcher {
 	}
 
 	@DgsMutation
+	public AdminParty setLinkShared(@InputArgument Long partyId, @InputArgument boolean shared) {
+		parties.setLinkShared(partyId, shared);
+		return parties.find(partyId);
+	}
+
+	@DgsMutation
 	public AdminParty submitRsvpForParty(@InputArgument Long partyId, @InputArgument RsvpInput input) {
 		rsvps.submitForParty(partyId, input);
 		return parties.find(partyId);

@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../graphql'
 import type { WeddingEvent } from '../rsvp/api'
-import { addParty, loadParties, logIn, logOut } from './api'
+import { addParty, loadParties, logIn, logOut, setLinkShared } from './api'
 import type { Party } from './api'
 import CopyLink from './CopyLink'
 import Dashboard from './Dashboard'
 import ImportPage from './ImportPage'
+import LinkShared from './LinkShared'
 import PartyDetails from './PartyDetails'
 import PartyForm from './PartyForm'
 import { shortNote } from './sheet'
@@ -47,6 +48,11 @@ export default function AdminPage() {
       await load()
     })()
   }, [load])
+
+  async function changeShared(partyId: string, shared: boolean) {
+    await setLinkShared(partyId, shared)
+    await load()
+  }
 
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -99,7 +105,12 @@ export default function AdminPage() {
       {error && <p role="alert">{error}</p>}
 
       {view.page === 'dashboard' && (
-        <Dashboard parties={parties} events={events} onOpen={(id) => setView({ page: 'party', id })} />
+        <Dashboard
+          parties={parties}
+          events={events}
+          onOpen={(id) => setView({ page: 'party', id })}
+          onSetShared={changeShared}
+        />
       )}
 
       {view.page === 'new' && (
@@ -167,8 +178,9 @@ export default function AdminPage() {
                     <td>{party.inviteeName}</td>
                     <td>{party.seatLimit}</td>
                     <td>{replyStatus(party)}</td>
-                    <td>
+                    <td className="link-cell">
                       <CopyLink icon linkCode={party.linkCode} partyName={party.name} />
+                      <LinkShared party={party} onChange={changeShared} />
                     </td>
                   </tr>
                 ))}

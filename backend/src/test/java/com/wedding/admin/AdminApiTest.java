@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 class AdminApiTest {
 
 	private static final String PARTY = """
-			{ id name inviteeName email seatLimit linkCode note
+			{ id name inviteeName email seatLimit linkCode linkSharedOn note
 			  invitation { reply { hotelId shuttleEventIds guests { id name eventIds } } } }
 			""";
 
@@ -95,6 +95,30 @@ class AdminApiTest {
 		succeed(reply(id, guest("Asha", "ceremony")));
 
 		assertThat(linkCode()).isEqualTo(link);
+	}
+
+	@Test
+	void tracksWhetherALinkWasShared() {
+		String id = addParty(4);
+		assertThat(sharedOn()).isNull();
+
+		markShared(id, true);
+		assertThat(sharedOn()).matches("\\d{4}-\\d{2}-\\d{2}");
+		succeed(update(id, party("The Patels", "Asha Patel", null, 5)));
+		assertThat(sharedOn()).isNotNull();
+
+		markShared(id, false);
+		assertThat(sharedOn()).isNull();
+	}
+
+	@Test
+	void aReplacedLinkHasNotBeenSharedYet() {
+		String id = addParty(4);
+		markShared(id, true);
+
+		succeed(run("mutation($id: ID!) { replaceLink(partyId: $id) { id } }", Map.of("id", id)));
+
+		assertThat(sharedOn()).isNull();
 	}
 
 	@Test
@@ -191,6 +215,15 @@ class AdminApiTest {
 	private ExecutionResult reply(String id, Map<String, Object>... guests) {
 		return run("mutation($id: ID!, $input: RsvpInput!) { submitRsvpForParty(partyId: $id, input: $input) " + PARTY
 				+ " }", Map.of("id", id, "input", Map.of("guests", List.of(guests), "shuttleEventIds", List.of())));
+	}
+
+	private void markShared(String id, boolean shared) {
+		succeed(run("mutation($id: ID!, $shared: Boolean!) { setLinkShared(partyId: $id, shared: $shared) { id } }",
+				Map.of("id", id, "shared", shared)));
+	}
+
+	private String sharedOn() {
+		return parties().read("$[0].linkSharedOn");
 	}
 
 	private String linkCode() {

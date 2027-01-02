@@ -11,7 +11,7 @@ export type PartyInput = {
   note: string | null
 }
 
-export type Party = PartyInput & { id: string; linkCode: string; invitation: Invitation }
+export type Party = PartyInput & { id: string; linkCode: string; linkSharedOn: string | null; invitation: Invitation }
 
 export async function logIn(password: string) {
   const response = await fetch('/auth/login', {
@@ -27,7 +27,7 @@ export const logOut = () => fetch('/auth/logout', { method: 'POST' })
 
 export const loadParties = () =>
   graphql<{ parties: Party[]; events: WeddingEvent[] }>(`{
-    parties { id name inviteeName email seatLimit linkCode note invitation { ${INVITATION_FIELDS} } }
+    parties { id name inviteeName email seatLimit linkCode linkSharedOn note invitation { ${INVITATION_FIELDS} } }
     events { id name date location }
   }`)
 
@@ -47,6 +47,12 @@ export const deleteParty = (id: string) => graphql('mutation ($id: ID!) { delete
 
 export const replaceLink = (partyId: string) =>
   graphql('mutation ($partyId: ID!) { replaceLink(partyId: $partyId) { id } }', { partyId })
+
+export const setLinkShared = (partyId: string, shared: boolean) =>
+  graphql(
+    'mutation ($partyId: ID!, $shared: Boolean!) { setLinkShared(partyId: $partyId, shared: $shared) { id } }',
+    { partyId, shared },
+  )
 
 export const submitRsvpForParty = (partyId: string, input: Reply) =>
   graphql(

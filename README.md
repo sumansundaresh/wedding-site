@@ -43,6 +43,7 @@ None of these are final, so keep them easy to change in one place.
 - The guest list starts in a Google Sheet. The admin tool imports its tabs as CSV files, shows a preview to check, and never sends anything.
 - Party names are shown to guests, so nicknames and reminders from the sheet go in a private note that only admins see.
 - Each party gets one permanent private link as soon as it is added. Admins can copy it at any time, and it only changes if an admin replaces it. There are no guest passwords.
+- Admins tick "Shared" once they have sent a party its link, and the date is saved. Replacing a link clears it.
 - The site sends no emails. We send each party its link ourselves.
 - A browser remembers the last invitation opened in it, so the RSVP buttons on the other pages work.
 - A party sees only its own invitation and can't go over its seat limit, so nobody can add surprise plus-ones.

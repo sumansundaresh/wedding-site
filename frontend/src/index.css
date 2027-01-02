@@ -517,7 +517,7 @@ button.icon svg {
 
 .waiting-list ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
   gap: 0.25rem 1.5rem;
   margin: 1rem 0;
   padding: 0;
@@ -528,4 +528,23 @@ button.icon svg {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+.waiting-list small {
+  margin-left: 0.75rem;
+  color: #6b6459;
+}
+
+/* "Shared" tick box beside a party's link */
+label.shared {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.link-cell {
+  white-space: nowrap;
 }

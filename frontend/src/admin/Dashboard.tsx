@@ -2,12 +2,14 @@ import { formatDate } from '../dates'
 import type { WeddingEvent } from '../rsvp/api'
 import type { Party } from './api'
 import CopyLink from './CopyLink'
+import LinkShared from './LinkShared'
+import type { SetShared } from './LinkShared'
 import SeatSummary from './SeatSummary'
 import { catererCsv, eventTotals } from './totals'
 
-type Props = { parties: Party[]; events: WeddingEvent[]; onOpen: (partyId: string) => void }
+type Props = { parties: Party[]; events: WeddingEvent[]; onOpen: (partyId: string) => void; onSetShared: SetShared }
 
-export default function Dashboard({ parties, events, onOpen }: Props) {
+export default function Dashboard({ parties, events, onOpen, onSetShared }: Props) {
   const waiting = parties.filter((party) => !party.invitation.reply)
 
   function downloadCsv() {
@@ -69,6 +71,9 @@ export default function Dashboard({ parties, events, onOpen }: Props) {
       <details className="waiting-list">
         <summary>
           <h2>Waiting for a reply ({waiting.length})</h2>
+          <small>
+            Links shared: {waiting.filter((party) => party.linkSharedOn).length} of {waiting.length}
+          </small>
         </summary>
         <ul>
           {waiting.map((party) => (
@@ -77,6 +82,7 @@ export default function Dashboard({ parties, events, onOpen }: Props) {
                 {party.name}
               </button>
               <CopyLink icon linkCode={party.linkCode} partyName={party.name} />
+              <LinkShared party={party} onChange={onSetShared} />
             </li>
           ))}
         </ul>

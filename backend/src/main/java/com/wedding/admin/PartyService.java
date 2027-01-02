@@ -2,10 +2,12 @@ package com.wedding.admin;
 
 import static com.wedding.Rules.require;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import com.netflix.graphql.dgs.exceptions.DgsBadRequestException;
+import com.wedding.WeddingProperties;
 import com.wedding.rsvp.Invitation;
 import com.wedding.rsvp.RsvpService;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,21 +30,24 @@ public class PartyService {
 
 	private final RsvpService rsvps;
 
-	public PartyService(JdbcClient db, RsvpService rsvps) {
+	private final WeddingProperties wedding;
+
+	public PartyService(JdbcClient db, RsvpService rsvps, WeddingProperties wedding) {
 		this.db = db;
 		this.rsvps = rsvps;
+		this.wedding = wedding;
 	}
 
 	@Transactional(readOnly = true)
 	public List<AdminParty> findAll() {
 		Map<Long, Invitation> invitations = rsvps.findAllInvitations();
 		return db.sql("""
-				SELECT id, name, invitee_name, email, seat_limit, admin_note, link_code
+				SELECT id, name, invitee_name, email, seat_limit, admin_note, link_code, link_shared_on
 				FROM party ORDER BY lower(name), id
 				""")
 			.query((row, n) -> new AdminParty(row.getLong("id"), row.getString("name"), row.getString("invitee_name"),
 					row.getString("email"), row.getInt("seat_limit"), row.getString("link_code"),
-					row.getString("admin_note"), invitations.get(row.getLong("id"))))
+					row.getObject("link_shared_on", LocalDate.class), row.getString("admin_note"), invitations.get(row.getLong("id"))))
 			.list();
 	}
 
@@ -106,7 +111,24 @@ public class PartyService {
 	/** Links never change by themselves. This is for one that was shared with the wrong person. */
 	public void replaceLink(long id) {
 		// DEFAULT makes the database create a new random code, as it does for a new party.
-		if (db.sql("UPDATE party SET link_code = DEFAULT WHERE id = ?").param(id).update() == 0) {
+		// Nobody has been sent the new link yet.
+		if (db.sql("UPDATE party SET link_code = DEFAULT, link_shared_on = NULL WHERE id = ?").param(id).update() == 0) {
+			throw notFound();
+		}
+	}
+
+	/** Records that the party was sent its link today, or undoes that. */
+	public void setLinkShared(long id, boolean shared) {
+		// Ticking it again keeps the first date.
+		int found = db.sql("""
+				UPDATE party SET link_shared_on = CASE WHEN :shared THEN coalesce(link_shared_on, :today) END
+				WHERE id = :id
+				""")
+			.param("shared", shared)
+			.param("today", LocalDate.now(wedding.timeZone()))
+			.param("id", id)
+			.update();
+		if (found == 0) {
 			throw notFound();
 		}
 	}
