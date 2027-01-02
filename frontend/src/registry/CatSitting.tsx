@@ -29,7 +29,7 @@ export default function CatSitting({ weeks, onOffer }: Props) {
       <div className="cat-photo">Cat photo coming soon</div>
       <div>
         <h2 id="give-time">Give time</h2>
-        <h3>Most wanted: a live-in cat sitter</h3>
+        <h3>Wanted: a live-in cat sitter</h3>
         <p>
           Move into Suman and Paul's home for one or two weeks while they travel. The cats need company day and night,
           not just a quick visit to fill the bowl.
