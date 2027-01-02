@@ -1,3 +1,4 @@
+import WhatToWear from '../WhatToWear'
 import { formatShortDate } from '../dates'
 import { seatsFor } from './api'
 import type { Guest, Invitation, Reply, WeddingEvent } from './api'
@@ -19,47 +20,50 @@ export default function ReplySummary({ reply, invitation, events }: Props) {
   const hotel = invitation.hotels.find((option) => option.id === reply.hotelId)
 
   return (
-    <div className="summary">
-      <ul>
-        {events.map((event) => {
-          const attending = coming.filter((guest) => guest.eventIds.includes(event.id))
-          const shuttle = reply.shuttleEventIds.includes(event.id)
-          return (
-            <li key={event.id} className={attending.length > 0 ? 'attending' : undefined}>
-              <strong>{event.name}</strong>
-              <small>{formatShortDate(event.date)}</small>
-              {attending.length === 0 ? (
-                <span>Not attending</span>
-              ) : (
-                <>
-                  <span className="status">
-                    <span aria-hidden="true">✓ </span>
-                    {oneSeat ? `Attending${attending[0].child ? ' (child)' : ''}` : `${attending.length} attending`}
-                  </span>
-                  {!oneSeat && <span>{attending.map(nameWithChild).join(', ')}</span>}
-                  {hotel && <small>Shuttle: {shuttle ? seatsFor(event.id, reply.guests) : 'not needed'}</small>}
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {coming.length > 0 && (
-        <dl>
-          {withNeeds.length > 0 && (
+    <>
+      <div className="summary">
+        <ul>
+          {events.map((event) => {
+            const attending = coming.filter((guest) => guest.eventIds.includes(event.id))
+            const shuttle = reply.shuttleEventIds.includes(event.id)
+            return (
+              <li key={event.id} className={attending.length > 0 ? 'attending' : undefined}>
+                <strong>{event.name}</strong>
+                <small>{formatShortDate(event.date)}</small>
+                {attending.length === 0 ? (
+                  <span>Not attending</span>
+                ) : (
+                  <>
+                    <span className="status">
+                      <span aria-hidden="true">✓ </span>
+                      {oneSeat ? `Attending${attending[0].child ? ' (child)' : ''}` : `${attending.length} attending`}
+                    </span>
+                    {!oneSeat && <span>{attending.map(nameWithChild).join(', ')}</span>}
+                    {hotel && <small>Shuttle: {shuttle ? seatsFor(event.id, reply.guests) : 'not needed'}</small>}
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {coming.length > 0 && (
+          <dl>
+            {withNeeds.length > 0 && (
+              <div>
+                <dt>Food</dt>
+                {withNeeds.map((guest) => (
+                  <dd key={guest.id}>{oneSeat ? dietaryNeeds(guest) : `${guest.name}: ${dietaryNeeds(guest)}`}</dd>
+                ))}
+              </div>
+            )}
             <div>
-              <dt>Food</dt>
-              {withNeeds.map((guest) => (
-                <dd key={guest.id}>{oneSeat ? dietaryNeeds(guest) : `${guest.name}: ${dietaryNeeds(guest)}`}</dd>
-              ))}
+              <dt>Staying</dt>
+              <dd>{hotel?.name ?? 'Somewhere else'}</dd>
             </div>
-          )}
-          <div>
-            <dt>Staying</dt>
-            <dd>{hotel?.name ?? 'Somewhere else'}</dd>
-          </div>
-        </dl>
-      )}
-    </div>
+          </dl>
+        )}
+      </div>
+      <WhatToWear events={events.filter((event) => coming.some((guest) => guest.eventIds.includes(event.id)))} />
+    </>
   )
 }

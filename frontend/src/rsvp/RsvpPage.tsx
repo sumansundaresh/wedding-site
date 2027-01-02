@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { formatDate } from '../dates'
-import WhatToWear from '../WhatToWear'
 import { openInvitation, submitRsvp } from './api'
 import { createOpener } from './opener'
 import type { Opened, OpenState } from './opener'
@@ -61,10 +60,7 @@ function InvitationPage({ code, events, invitation: loaded }: Opened) {
   const [editing, setEditing] = useState(loaded.canReply && !loaded.reply)
   const [justSent, setJustSent] = useState(false)
   const deadline = formatDate(invitation.rsvpDeadline)
-  const attendedEvents = events.filter((event) =>
-    invitation.reply?.guests.some((guest) => guest.eventIds.includes(event.id)),
-  )
-  const attending = attendedEvents.length > 0
+  const attending = invitation.reply?.guests.some((guest) => guest.eventIds.length > 0)
   // "See you there, Sample Family!" reads better than "See you there, The Sample Family!"
   const shortName = invitation.partyName.replace(/^the /i, '')
   const greeting = attending ? `See you there, ${shortName}!` : `You'll be missed, ${shortName}!`
@@ -97,10 +93,7 @@ function InvitationPage({ code, events, invitation: loaded }: Opened) {
         <>
           {justSent && <p role="status">Your reply has been saved. Thank you!</p>}
           {invitation.reply ? (
-            <>
-              <ReplySummary reply={invitation.reply} invitation={invitation} events={events} />
-              <WhatToWear events={attendedEvents} />
-            </>
+            <ReplySummary reply={invitation.reply} invitation={invitation} events={events} />
           ) : (
             <p>No reply has been received.</p>
           )}
